@@ -16880,7 +16880,7 @@ class Controller {
                         immediateGiveEarn.push({
                             package_id: pkgHistoryItem.package_id,
                             package_history_id: pkgHistoryItem.id,
-                            package_name: pkgHistoryItem.package ? pkgHistoryItem.package.product_name : '',
+                            package_name: gPackage.product_name,
                             amount: pkgHistoryItem.investment_amount,
                         });
                     }
@@ -16903,7 +16903,7 @@ class Controller {
                     immediateGiveEarn.push({
                         package_id: pkgHistoryItem.package_id,
                         package_history_id: pkgHistoryItem.id,
-                        package_name: pkgHistoryItem.package ? pkgHistoryItem.package.product_name : '',
+                        package_name: gPackage.product_name,
                         amount: pkgHistoryItem.investment_amount,
                     });
                 }
@@ -16935,7 +16935,7 @@ class Controller {
                     immediateGiveEarn.push({
                         package_id: giftHis.package_id,
                         package_history_id: giftHis.id,
-                        package_name: giftHis.package ? giftHis.package.product_name : '',
+                        package_name: giftPackage.product_name,
                         amount: giftHis.investment_amount,
                     });
                 }
