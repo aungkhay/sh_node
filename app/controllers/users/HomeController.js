@@ -16851,7 +16851,10 @@ class Controller {
                 if (!user.initial_buy_product_date) {
                     userUpdates.initial_buy_product_date = new Date();
                 }
-                await User.update(userUpdates, { where: { id: userId }, transaction: t });
+                // await User.update(userUpdates, { where: { id: userId }, transaction: t });
+
+                // 购买即发放优质投资金
+                const immediateGiveEarn = [];
 
                 const pkgHistory = [];
                 if (gPackage.buy_one_get_quantity > 0) {
@@ -16874,6 +16877,12 @@ class Controller {
 
                         const pkgHistoryItem = await ConnectivityThemePackageHistory.create(obj, { transaction: t });
                         pkgHistory.push(pkgHistoryItem);
+                        immediateGiveEarn.push({
+                            package_id: pkgHistoryItem.package_id,
+                            package_history_id: pkgHistoryItem.id,
+                            package_name: pkgHistoryItem.package ? pkgHistoryItem.package.product_name : '',
+                            amount: pkgHistoryItem.investment_amount,
+                        });
                     }
                 } else {
                     const obj = {
@@ -16890,6 +16899,13 @@ class Controller {
 
                     const pkgHistoryItem = await ConnectivityThemePackageHistory.create(obj, { transaction: t });
                     pkgHistory.push(pkgHistoryItem);
+
+                    immediateGiveEarn.push({
+                        package_id: pkgHistoryItem.package_id,
+                        package_history_id: pkgHistoryItem.id,
+                        package_name: pkgHistoryItem.package ? pkgHistoryItem.package.product_name : '',
+                        amount: pkgHistoryItem.investment_amount,
+                    });
                 }
 
                 await gPackage.increment({ total_quantity: -1 }, { transaction: t });
@@ -16905,7 +16921,7 @@ class Controller {
                 };
                 const grantGift = async (giftId) => {
                     const giftPackage = await ConnectivityThemePackage.findByPk(giftId, { transaction: t });
-                    await ConnectivityThemePackageHistory.create({
+                    const giftHis = await ConnectivityThemePackageHistory.create({
                         relation: user.relation,
                         user_id: user.id,
                         price: 0,
@@ -16916,6 +16932,12 @@ class Controller {
                         returned_investment_amount_date: giftPackage.request_investment_period > 0 ? moment().add(giftPackage.request_investment_period + 1, 'days').toDate() : null,
                         package_id: giftPackage.id,
                     }, { transaction: t });
+                    immediateGiveEarn.push({
+                        package_id: giftHis.package_id,
+                        package_history_id: giftHis.id,
+                        package_name: giftHis.package ? giftHis.package.product_name : '',
+                        amount: giftHis.investment_amount,
+                    });
                 }
 
                 // Rule1: 完成计划一，计划二，计划三，立即获赠计划五一份。
@@ -17036,39 +17058,44 @@ class Controller {
                     }
                 }
 
-                // const currentPackagesHistory = await ConnectivityThemePackageHistory.findAll({
-                //     where: {
-                //         user_id: user.id,
-                //         ...eligiblePurchase,
-                //         is_applied: false,
-                //         createdAt: { [Op.gte]: '2026-11-25 00:00:00' }
-                //     },
-                //     order: [['id', 'ASC']],
-                //     transaction: t
-                // });
+                let beforeAmount = Number(userUpdates.balance);
+                let afterAmount = beforeAmount;
+                if (immediateGiveEarn.length > 0) {
+                    for (const pay of immediateGiveEarn) {
+                        afterAmount += Number(pay.amount);
 
-                // const historyByPackage = new Map();
-                // for (const history of currentPackagesHistory) {
-                //     const packageId = Number(history.package_id);
-                //     if (!historyByPackage.has(packageId)) {
-                //         historyByPackage.set(packageId, []);
-                //     }
-                //     historyByPackage.get(packageId).push(history);
-                // }
-                // while (true) {
-                //     const packageIds = [...historyByPackage.keys()]
-                //         .filter(id => historyByPackage.get(id).length > 0)
-                //         .sort((a, b) => historyByPackage.get(b).length - historyByPackage.get(a).length);
+                        await ConnectivityThemePackageEarn.create({
+                            relation: user.relation,
+                            user_id: user.id,
+                            package_id: pay.package_id,
+                            package_history_id: pay.package_history_id,
+                            amount: pay.amount,
+                            type: 2, // 优质投资金
+                        }, { transaction: t });
 
-                //     if (packageIds.length < count) break;
+                        await CashFlow.create({
+                            user_id: user.id,
+                            relation: user.relation,
+                            wallet_type: 2, // 余额
+                            model: 'ConnectivityThemePackageHistory',
+                            type: '上合互联互通计划收益',
+                            amount: pay.amount,
+                            before_amount: beforeAmount,
+                            after_amount: afterAmount,
+                            flow_status: 'IN',
+                            description: `优质投资金: ${pay.package_name}`,
+                        }, { transaction: t });
 
-                //     await grantGift(rewardId2);
+                        beforeAmount = afterAmount;
+                        await ConnectivityThemePackageHistory.update(
+                            { is_returned_investment_amount: true },
+                            { where: { id: pay.package_history_id }, transaction: t }
+                        );
+                    }
+                }
 
-                //     for (const packageId of packageIds.slice(0, count)) {
-                //         const history = historyByPackage.get(packageId).shift();
-                //         await history.update({ is_applied: true }, { transaction: t });
-                //     }
-                // }
+                userUpdates.balance = afterAmount;
+                await User.update(userUpdates, { where: { id: userId }, transaction: t });
 
                 const bonusArr = [15, 7, 3];
                 const relationArr = user.relation.split('/');

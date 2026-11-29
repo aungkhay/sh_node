@@ -1675,7 +1675,7 @@ class Controller {
         let redisLocked = false;
 
         try {
-            // return MyResponse(res, this.ResCode.BAD_REQUEST.code, false, '为确保数据的准确性，暂时关闭划转功能', {});
+            return MyResponse(res, this.ResCode.BAD_REQUEST.code, false, '为保障用户资金安全，转化功能暂时关闭，恢复时间请留意官方通知。', {});
 
             /* ===============================
             * REDIS LOCK (ANTI FAST-CLICK)
