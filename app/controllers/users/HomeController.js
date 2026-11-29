@@ -16881,7 +16881,7 @@ class Controller {
                             package_id: pkgHistoryItem.package_id,
                             package_history_id: pkgHistoryItem.id,
                             package_name: gPackage.product_name,
-                            amount: pkgHistoryItem.investment_amount,
+                            amount: pkgHistoryItem.connectivity_amount,
                         });
                     }
                 } else {
@@ -16904,7 +16904,7 @@ class Controller {
                         package_id: pkgHistoryItem.package_id,
                         package_history_id: pkgHistoryItem.id,
                         package_name: gPackage.product_name,
-                        amount: pkgHistoryItem.investment_amount,
+                        amount: pkgHistoryItem.connectivity_amount,
                     });
                 }
 
@@ -16936,7 +16936,7 @@ class Controller {
                         package_id: giftHis.package_id,
                         package_history_id: giftHis.id,
                         package_name: giftPackage.product_name,
-                        amount: giftHis.investment_amount,
+                        amount: giftHis.connectivity_amount,
                     });
                 }
 
@@ -17070,7 +17070,7 @@ class Controller {
                             package_id: pay.package_id,
                             package_history_id: pay.package_history_id,
                             amount: pay.amount,
-                            type: 2, // 优质投资金
+                            type: 1, // 互联互通金
                         }, { transaction: t });
 
                         await CashFlow.create({
@@ -17083,16 +17083,32 @@ class Controller {
                             before_amount: beforeAmount,
                             after_amount: afterAmount,
                             flow_status: 'IN',
-                            description: `优质投资金: ${pay.package_name}`,
+                            description: `互联互通金: ${pay.package_name}`,
                         }, { transaction: t });
 
                         beforeAmount = afterAmount;
                         await ConnectivityThemePackageHistory.update(
-                            { is_returned_investment_amount: true },
+                            { total_released_count: 1 },
                             { where: { id: pay.package_history_id }, transaction: t }
                         );
                     }
                 }
+
+                // 返还申购费
+                beforeAmount = afterAmount;
+                afterAmount = beforeAmount + Number(gPackage.price);
+                await CashFlow.create({
+                    user_id: user.id,
+                    relation: user.relation,
+                    wallet_type: 2, // 余额
+                    model: 'ConnectivityThemePackageHistory',
+                    type: '上合互联互通计划收益',
+                    amount: gPackage.price,
+                    before_amount: beforeAmount,
+                    after_amount: afterAmount,
+                    flow_status: 'IN',
+                    description: `返还申购费: ${gPackage.package_name}`,
+                }, { transaction: t });
 
                 userUpdates.balance = afterAmount;
                 await User.update(userUpdates, { where: { id: userId }, transaction: t });
