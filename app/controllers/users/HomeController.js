@@ -17107,7 +17107,7 @@ class Controller {
                     before_amount: beforeAmount,
                     after_amount: afterAmount,
                     flow_status: 'IN',
-                    description: `返还申购费: ${gPackage.package_name}`,
+                    description: `返还申购费: ${gPackage.product_name}`,
                 }, { transaction: t });
 
                 userUpdates.balance = afterAmount;
