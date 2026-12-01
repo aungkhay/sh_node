@@ -2906,4 +2906,18 @@ const params = {
     endTime: '',
     verify_status: 0, // 0-未核查, 1-已核查, 2-核查失败
 }
+
+// [POST] Edit
+const url = `${baseURL}/account-security-verification/${historyId}/edit`;
+const data = {
+    kyc_name: '',
+    kyc_number: '',
+    kyc_phone: '',
+    platform_account: '',
+    platform_name: '',
+    bank_user_name: '',
+    bank_account_number: '',
+    bank_name: '',
+    verify_status: 0, // 0-未核查, 2-核查失败
+}
 ```

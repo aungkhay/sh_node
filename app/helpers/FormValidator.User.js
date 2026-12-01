@@ -482,6 +482,12 @@ exports.buy_economic_trade_package = () => {
 
 exports.buy_poverty_reduction_package = () => {
     return [
+        check('payment_password', { msg: '支付密码不能为空' }).not().isEmpty()
+    ]
+}
+
+exports.account_security_verification = () => {
+    return [
         check('payment_password', { msg: '支付密码不能为空' }).not().isEmpty(),
         // kyc_name
         check('kyc_name', { msg: '身份信息-姓名不能为空' }).not().isEmpty(),
@@ -499,12 +505,6 @@ exports.buy_poverty_reduction_package = () => {
         check('bank_account_number', { msg: '银行卡号不能为空' }).not().isEmpty(),
         // bank_name
         check('bank_name', { msg: '开户行不能为空' }).not().isEmpty()
-    ]
-}
-
-exports.account_security_verification = () => {
-    return [
-        check('payment_password', { msg: '支付密码不能为空' }).not().isEmpty()
     ]
 }
 

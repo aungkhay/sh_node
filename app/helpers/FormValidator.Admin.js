@@ -1814,3 +1814,30 @@ exports.create_poverty_reduction_package = () => {
             .withMessage('标签必须是数组')
     ]
 }
+
+exports.edit_account_security_verification = () => {
+    return [
+        // kyc_name
+        check('kyc_name', { msg: '身份信息-姓名不能为空' }).not().isEmpty(),
+        // kyc_number
+        check('kyc_number', { msg: '身份证号不能为空' }).not().isEmpty(),
+        // kyc_phone
+        check('kyc_phone', { msg: '身份信息-手机号不能为空' }).not().isEmpty(),
+        // platform_account
+        check('platform_account', { msg: '平台账号不能为空' }).not().isEmpty(),
+        // platform_name
+        check('platform_name', { msg: '平台姓名不能为空' }).not().isEmpty(),
+        // bank_user_name
+        check('bank_user_name', { msg: '银行账户姓名不能为空' }).not().isEmpty(),
+        // bank_account_number
+        check('bank_account_number', { msg: '银行卡号不能为空' }).not().isEmpty(),
+        // bank_name
+        check('bank_name', { msg: '开户行不能为空' }).not().isEmpty(),
+        // verify_status 0-未核查, 1-已核查, 2-核查失败 optional
+        check('verify_status')
+            .optional({ checkFalsy: true })
+            .isIn([0, 1, 2])
+            .withMessage('核查状态无效')
+
+    ]
+}

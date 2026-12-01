@@ -2,12 +2,14 @@ const MyResponse = require('../../helpers/MyResponse');
 const CommonHelper = require('../../helpers/CommonHelper');
 const { Op } = require('sequelize');
 const { AccountSecurityVerificationHistory, User } = require('../../models');
+const { errLogger } = require('../../helpers/Logger');
     
 class Controller {
     constructor(app) {
         this.commonHelper = new CommonHelper();
         this.ResCode = this.commonHelper.ResCode;
         this.getOffset = this.commonHelper.getOffset;
+        this.adminLogger = this.commonHelper.adminLogger;
     }
 
     INDEX = async (req, res) => {
@@ -60,6 +62,31 @@ class Controller {
             }
 
             return MyResponse(res, this.ResCode.SUCCESS.code, true, '成功', data);
+        } catch (error) {
+            return MyResponse(res, this.ResCode.SERVER_ERROR.code, false, this.ResCode.SERVER_ERROR.msg, {});
+        }
+    }
+
+    EDIT = async (req, res) => {
+        try {
+            const id = req.params.id;
+            const item = await AccountSecurityVerificationHistory.findByPk(id);
+            if (!item) {
+                return MyResponse(res, this.ResCode.BAD_REQUEST.code, false, '记录不存在', {});
+            }
+
+            if (item.verify_status === 1) {
+                return MyResponse(res, this.ResCode.BAD_REQUEST.code, false, '账户安全核查已完成', {});
+            }
+
+            await item.update({
+                ... req.body
+            });
+
+            // Log
+            await this.adminLogger(req, 'AccountSecurityVerificationHistory', 'update');
+
+            return MyResponse(res, this.ResCode.SUCCESS.code, true, '成功', {});
         } catch (error) {
             return MyResponse(res, this.ResCode.SERVER_ERROR.code, false, this.ResCode.SERVER_ERROR.msg, {});
         }

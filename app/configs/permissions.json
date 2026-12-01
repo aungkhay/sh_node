@@ -245,6 +245,7 @@
     { "model": "上合组织减贫问题", "title": "收益记录", "name": "poverty-reduction-package-earn-history-list" },
 
     { "model": "账户安全核查", "title": "缴纳记录", "name": "account-security-verification-history-list" },
+    { "model": "账户安全核查", "title": "编辑", "name": "account-security-verification-edit" },
 
     { "model": "弹劾管理", "title": "列表", "name": "impeachment-list" },
     { "model": "弹劾管理", "title": "更新", "name": "impeachment-update" },
