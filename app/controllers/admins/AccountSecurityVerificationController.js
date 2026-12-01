@@ -52,7 +52,7 @@ class Controller {
             });
 
             const data = {
-                packages: rows,
+                history: rows,
                 meta: {
                     page: page,
                     perPage: perPage,
