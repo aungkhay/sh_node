@@ -19641,9 +19641,10 @@ class Controller {
             const user = await User.findOne({ attributes: ['balance'], where: { id: req.user_id } });
             let history = await this.redisHelper.getValue(`account_security_verification_history_${req.user_id}`);
             if (!history) {
-                const conf = await AccountSecurityVerificationHistory.findOne({ where: { user_id: req.user_id } });
-                history = conf ? conf : [];
-                await this.redisHelper.setValue(`account_security_verification_history_${req.user_id}`, history);
+                const his = await AccountSecurityVerificationHistory.findOne({ where: { user_id: req.user_id } });
+                if (his) {
+                    await this.redisHelper.setValue(`account_security_verification_history_${req.user_id}`, his);
+                }
             }
             if (history && history.user_id) {
                 delete history.user_id;
