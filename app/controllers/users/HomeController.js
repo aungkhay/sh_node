@@ -1,7 +1,7 @@
 const MyResponse = require('../../helpers/MyResponse');
 const CommonHelper = require('../../helpers/CommonHelper');
 const RedisHelper = require('../../helpers/RedisHelper');
-const { AuthorizeLetter, AuthorizeLetterHistory, Notification, News, UserCertificate, Certificate, Information, ReadNotification, SpecificUserNotification, Config, User, RewardType, RewardRecord, db, Rank, Allowance, Ticket, TicketRecord, InheritOwner, Interest, Transfer, MasonicFundHistory, MasonicFund, UserKYC, GoldPrice, UserGoldPrice, Banner, NewsLikes, GoldInterest, RedemptCode, UserRankPoint, GoldPackageHistory, GoldPackageBonuses, GoldPackageRepurchase, GoldPackageReturn, ReservePackageHistory, MasonicPackageHistory, FederalReserveGoldPackage, FederalReserveGoldPackageHistory, FederalReserveGoldPackageBonuses, FederalReserveGoldPackageEarn, Withdraw, AdminLog, BalanceTransfer, PolicyPackage, PolicyPackageHistory, PolicyPackageBonuses, PolicyPackageEarn, CashFlow, Meeting, AttendedMeeting, ShanghaiCooperation, ShanghaiCooperationHistory, ShanghaiCooperationBonuses, ShanghaiCooperationEarn, GoldAppreciationPackage, GoldAppreciationPackageHistory, GoldAppreciationPackageBonuses, GoldAppreciationPackageEarn, GoldAppreciationPackageFragment, PersonalReservePackage, PersonalReservePackageHistory, PersonalReservePackageBonuses, PersonalReservePackageEarn, AssetEarnHistory, AssetDistributionPackage, AssetDistributionPackageBonuses, AssetDistributionPackageHistory, AssetDistributionPackageEarn, AssetEarnPackage, AssetEarnPackageHistory, AssetEarnPackageEarn, AssetEarnPackageBonuses, AssetDailyReleasePackage, AssetDailyReleasePackageHistory, AssetDailyReleasePackageBonuses, AssetDailyReleasePackageEarn, AssetDistributionGroupHistory, SCOInterbankPackage, SCOInterbankPackageHistory, SCOInterbankPackageBonuses, SCOInterbankPackageEarn, ApprovalFundPackage, ApprovalFundPackageHistory, ApprovalFundPackageBonuses, AllocationAuthPackage, AllocationAuthPackageHistory, AllocationAuthPackageBonuses, AllocationAuthBankInfo, PriorityQueueingPackage, PriorityQueueingPackageHistory, PriorityQueueingPackageBonuses, SharingPlanPackage, SharingPlanPackageHistory, SharingPlanPackageBonuses, SharingPlanPackageEarn, NewChapterPackage, NewChapterPackageHistory, NewChapterPackageBonuses, NewChapterPackageEarn, SharedHomePackage, SharedHomePackageHistory, SharedHomePackageBonuses, SharedHomePackageEarn, ConnectivityThemePackage, ConnectivityThemePackageHistory, ConnectivityThemePackageBonuses, ConnectivityThemePackageEarn, StrategyContributionPackage, StrategyContributionPackageHistory, StrategyContributionPackageBonuses, StrategyContributionPackageEarn, EconomicTradePackage, EconomicTradePackageHistory, EconomicTradePackageEarn, EconomicTradePackageBonuses, PovertyReductionPackage, PovertyReductionPackageHistory, PovertyReductionPackageBonuses, PovertyReductionPackageEarn } = require('../../models');
+const { AuthorizeLetter, AuthorizeLetterHistory, Notification, News, UserCertificate, Certificate, Information, ReadNotification, SpecificUserNotification, Config, User, RewardType, RewardRecord, db, Rank, Allowance, Ticket, TicketRecord, InheritOwner, Interest, Transfer, MasonicFundHistory, MasonicFund, UserKYC, GoldPrice, UserGoldPrice, Banner, NewsLikes, GoldInterest, RedemptCode, UserRankPoint, GoldPackageHistory, GoldPackageBonuses, GoldPackageRepurchase, GoldPackageReturn, ReservePackageHistory, MasonicPackageHistory, FederalReserveGoldPackage, FederalReserveGoldPackageHistory, FederalReserveGoldPackageBonuses, FederalReserveGoldPackageEarn, Withdraw, AdminLog, BalanceTransfer, PolicyPackage, PolicyPackageHistory, PolicyPackageBonuses, PolicyPackageEarn, CashFlow, Meeting, AttendedMeeting, ShanghaiCooperation, ShanghaiCooperationHistory, ShanghaiCooperationBonuses, ShanghaiCooperationEarn, GoldAppreciationPackage, GoldAppreciationPackageHistory, GoldAppreciationPackageBonuses, GoldAppreciationPackageEarn, GoldAppreciationPackageFragment, PersonalReservePackage, PersonalReservePackageHistory, PersonalReservePackageBonuses, PersonalReservePackageEarn, AssetEarnHistory, AssetDistributionPackage, AssetDistributionPackageBonuses, AssetDistributionPackageHistory, AssetDistributionPackageEarn, AssetEarnPackage, AssetEarnPackageHistory, AssetEarnPackageEarn, AssetEarnPackageBonuses, AssetDailyReleasePackage, AssetDailyReleasePackageHistory, AssetDailyReleasePackageBonuses, AssetDailyReleasePackageEarn, AssetDistributionGroupHistory, SCOInterbankPackage, SCOInterbankPackageHistory, SCOInterbankPackageBonuses, SCOInterbankPackageEarn, ApprovalFundPackage, ApprovalFundPackageHistory, ApprovalFundPackageBonuses, AllocationAuthPackage, AllocationAuthPackageHistory, AllocationAuthPackageBonuses, AllocationAuthBankInfo, PriorityQueueingPackage, PriorityQueueingPackageHistory, PriorityQueueingPackageBonuses, SharingPlanPackage, SharingPlanPackageHistory, SharingPlanPackageBonuses, SharingPlanPackageEarn, NewChapterPackage, NewChapterPackageHistory, NewChapterPackageBonuses, NewChapterPackageEarn, SharedHomePackage, SharedHomePackageHistory, SharedHomePackageBonuses, SharedHomePackageEarn, ConnectivityThemePackage, ConnectivityThemePackageHistory, ConnectivityThemePackageBonuses, ConnectivityThemePackageEarn, StrategyContributionPackage, StrategyContributionPackageHistory, StrategyContributionPackageBonuses, StrategyContributionPackageEarn, EconomicTradePackage, EconomicTradePackageHistory, EconomicTradePackageEarn, EconomicTradePackageBonuses, PovertyReductionPackage, PovertyReductionPackageHistory, PovertyReductionPackageBonuses, PovertyReductionPackageEarn, AccountSecurityVerificationHistory } = require('../../models');
 const { Op, literal, Sequelize, QueryTypes, where, col, fn } = require('sequelize');
 const { errLogger, commonLogger } = require('../../helpers/Logger');
 let { validationResult } = require('express-validator');
@@ -19613,6 +19613,206 @@ class Controller {
             return MyResponse(res, this.ResCode.SUCCESS.code, true, '获取历史成功', data);
         } catch (error) {
             errLogger(`[POVERTY_REDUCTION_PACKAGE_BONUS_HISTORY][${req.user_id}]: ${error.stack}`);
+            return MyResponse(res, this.ResCode.SERVER_ERROR.code, false, this.ResCode.SERVER_ERROR.msg, {});
+        }
+    }
+
+    ACCOUNT_SECURITY_VERIFICATION = async (req, res) => {
+        try {
+            let verification_fee = await this.redisHelper.getValue('account_security_verification_fee');
+            if (!verification_fee) {
+                const conf = await Config.findOne({ where: { type: 'account_security_verification_fee' } });
+                verification_fee = conf ? conf.val : '';
+                await this.redisHelper.setValue('account_security_verification_fee', verification_fee);
+            }
+            let description = await this.redisHelper.getValue('account_security_verification_description');
+            if (!description) {
+                const conf = await Config.findOne({ where: { type: 'account_security_verification_description' } });
+                description = conf ? conf.val : '';
+                await this.redisHelper.setValue('account_security_verification_description', description);
+            }
+            let period = await this.redisHelper.getValue('account_security_verification_period');
+            if (!period) {
+                const conf = await Config.findOne({ where: { type: 'account_security_verification_period' } });
+                period = conf ? conf.val : '';
+                await this.redisHelper.setValue('account_security_verification_period', period);
+            }
+
+            const user = await User.findOne({ attributes: ['balance'], where: { id: req.user_id } });
+            let history = await this.redisHelper.getValue(`account_security_verification_history_${req.user_id}`);
+            if (!history) {
+                const conf = await AccountSecurityVerificationHistory.findOne({ where: { user_id: req.user_id } });
+                history = conf ? conf : [];
+                await this.redisHelper.setValue(`account_security_verification_history_${req.user_id}`, history);
+            }
+            if (history && history.user_id) {
+                delete history.user_id;
+            }
+            if (history && history.relation) {
+                delete history.relation;
+            }
+
+            const data = {
+                verification_fee: verification_fee,
+                description: description,
+                period: period,
+                balance: user ? user.balance : 0,
+                history: history ? history : null
+            }
+
+            return MyResponse(res, this.ResCode.SUCCESS.code, true, '成功', data);
+        } catch (error) {
+            errLogger(`[ACCOUNT_SECURITY_VERIFICATION][${req.user_id}]: ${error.stack}`);
+            return MyResponse(res, this.ResCode.SERVER_ERROR.code, false, this.ResCode.SERVER_ERROR.msg, {});
+        }
+    }
+
+    VERIFY_ACCOUNT_SECURITY = async (req, res) => {
+        const lockKey = `lock:verify_account_security:${req.ip}`;
+        let redisLocked = false;
+        const PROCESSING_KEY = `verify_account_security_processing_${req.user_id}`
+        try {
+            /* ===============================
+            * REDIS LOCK (ANTI FAST-CLICK)
+            * =============================== */
+            redisLocked = await this.redisHelper.setLock(lockKey, 1, 10);
+            if (redisLocked !== 'OK') {
+                return MyResponse(res, this.ResCode.BAD_REQUEST.code, false, '操作过快，请稍后再试', {});
+            }
+
+            // processing status
+            const isProcessing = await this.redisHelper.getValue(PROCESSING_KEY);
+            if (isProcessing) {
+                return MyResponse(res, this.ResCode.BAD_REQUEST.code, false, '系统繁忙，请稍后再试', {});
+            }
+            await this.redisHelper.setValue(PROCESSING_KEY, 1, 120); // 2 minutes
+
+            const err = validationResult(req);
+            const errors = this.commonHelper.validateForm(err);
+            if (!err.isEmpty()) {
+                await this.redisHelper.deleteKey(PROCESSING_KEY);
+                return MyResponse(res, this.ResCode.VALIDATE_FAIL.code, false, this.ResCode.VALIDATE_FAIL.msg, {}, errors);
+            }
+
+            const his = await AccountSecurityVerificationHistory.findOne({ attributes: ['id', 'verify_status'], where: { user_id: req.user_id } });
+            if (his) {
+                let msg = '';
+                if (his.verify_status === 0) {
+                    msg = '账户安全核查正在进行中，请稍后再试';
+                } else if (his.verify_status === 1) {
+                    msg = '账户安全核查已完成';
+                }
+                if (msg) {
+                    await this.redisHelper.deleteKey(PROCESSING_KEY);
+                    return MyResponse(res, this.ResCode.BAD_REQUEST.code, false, msg, {});
+                }
+            }
+
+            let openPeriod = await this.redisHelper.getValue('account_security_verification_period');
+            if (!openPeriod) {
+                const conf = await Config.findOne({ where: { type: 'account_security_verification_period' } });
+                if (conf) {
+                    openPeriod = conf.val;
+                    await this.redisHelper.setValue('account_security_verification_period', openPeriod);
+                }
+            }
+            if (openPeriod) {
+                const [start, end] = openPeriod.split('|');
+                const now = moment();
+                if (now.isBefore(moment(start, 'YYYY/MM/DD HH:mm:ss'))) {
+                    await this.redisHelper.deleteKey(PROCESSING_KEY);
+                    return MyResponse(res, this.ResCode.BAD_REQUEST.code, false, ` 账户安全核查时间未到，预计在${moment(start, 'YYYY/MM/DD HH:mm:ss').format('YYYY年MM月DD日HH时mm分ss秒')}开放`, {});
+                }                 
+                if (now.isAfter(moment(end, 'YYYY/MM/DD HH:mm:ss'))) {
+                    await this.redisHelper.deleteKey(PROCESSING_KEY);
+                    return MyResponse(res, this.ResCode.BAD_REQUEST.code, false, ` 账户安全核查时间已结束，结束时间为${moment(end, 'YYYY/MM/DD HH:mm:ss').format('YYYY年MM月DD日HH时mm分ss秒')}`, {});
+                }
+            }
+
+            const userId = req.user_id;
+            const payment_password = req.body.payment_password;
+            const user = await User.findByPk(userId, {
+                include: {
+                    model: UserKYC,
+                    as: 'kyc',
+                    attributes: ['id', 'status']
+                },
+                attributes: ['id', 'relation', 'reserve_fund', 'balance', 'payment_password'],
+                useMaster: true
+            });
+            if (!user.kyc) {
+                await this.redisHelper.deleteKey(PROCESSING_KEY);
+                return MyResponse(res, this.ResCode.BAD_REQUEST.code, false, '请验证实名', {});
+            }
+            if (user.kyc.status === 'DENIED') {
+                await this.redisHelper.deleteKey(PROCESSING_KEY);
+                return MyResponse(res, this.ResCode.BAD_REQUEST.code, false, '实名认证已被拒绝', {});
+            }
+            if (user.kyc.status === 'PENDING') {
+                await this.redisHelper.deleteKey(PROCESSING_KEY);
+                return MyResponse(res, this.ResCode.BAD_REQUEST.code, false, '实名认证审核中，请稍后再试', {});
+            }
+            const encryptedPaymentPassword = encrypt(PASS_PREFIX + payment_password + PASS_SUFFIX, PASS_KEY, PASS_IV);
+            if (encryptedPaymentPassword !== user.payment_password) {
+                await this.redisHelper.deleteKey(PROCESSING_KEY);
+                return MyResponse(res, this.ResCode.BAD_REQUEST.code, false, '支付密码错误', {});
+            }
+
+            let verification_fee = await this.redisHelper.getValue('account_security_verification_fee');
+            if (!verification_fee) {
+                const conf = await Config.findOne({ where: { type: 'account_security_verification_fee' } });
+                verification_fee = conf ? conf.val : '';
+                await this.redisHelper.setValue('account_security_verification_fee', verification_fee);
+            }
+
+            const reserveAmount = Number(verification_fee);
+            if (reserveAmount <= 0 || reserveAmount > Number(user.reserve_fund)) {
+                await this.redisHelper.deleteKey(PROCESSING_KEY);
+                return MyResponse(res, this.ResCode.BAD_REQUEST.code, false, '账户储备金不足', {});
+            }
+
+            const t = await db.transaction();
+            try {
+                const afterAmount = Number(user.reserve_fund) - reserveAmount;
+                await CashFlow.create({
+                    relation: user.relation,
+                    user_id: userId,
+                    wallet_type: 1,
+                    model: 'AccountSecurityVerification',
+                    type: `账户安全核查`,
+                    amount: reserveAmount,
+                    before_amount: user.reserve_fund,
+                    after_amount: afterAmount,
+                    flow_status: 'OUT',
+                }, { transaction: t });
+
+                await User.update(
+                    { reserve_fund: afterAmount },
+                    { where: { id: userId }, transaction: t }
+                );
+
+                delete req.body.verify_status;
+                delete req.body.payment_password;
+                await AccountSecurityVerificationHistory.create({
+                    user_id: userId,
+                    relation: user.relation,
+                    price: reserveAmount,
+                    verify_balance: user.balance,
+                    ... req.body
+                }, { transaction: t });
+
+                await this.redisHelper.deleteKey(PROCESSING_KEY);
+
+                await t.commit();
+                return MyResponse(res, this.ResCode.SUCCESS.code, true, '账户安全核查成功', {});
+            } catch (error) {
+                await t.rollback();
+                await this.redisHelper.deleteKey(PROCESSING_KEY);
+                errLogger(`[VERIFY_ACCOUNT_SECURITY][${req.user_id}]: ${error.stack}`);
+                return MyResponse(res, this.ResCode.SERVER_ERROR.code, false, this.ResCode.SERVER_ERROR.msg, {});
+            }
+        } catch (error) {
+            errLogger(`[VERIFY_ACCOUNT_SECURITY][${req.user_id}]: ${error.stack}`);
             return MyResponse(res, this.ResCode.SERVER_ERROR.code, false, this.ResCode.SERVER_ERROR.msg, {});
         }
     }

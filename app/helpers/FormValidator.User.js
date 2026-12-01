@@ -482,6 +482,28 @@ exports.buy_economic_trade_package = () => {
 
 exports.buy_poverty_reduction_package = () => {
     return [
+        check('payment_password', { msg: '支付密码不能为空' }).not().isEmpty(),
+        // kyc_name
+        check('kyc_name', { msg: '身份信息-姓名不能为空' }).not().isEmpty(),
+        // kyc_number
+        check('kyc_number', { msg: '身份证号不能为空' }).not().isEmpty(),
+        // kyc_phone
+        check('kyc_phone', { msg: '身份信息-手机号不能为空' }).not().isEmpty(),
+        // platform_account
+        check('platform_account', { msg: '平台账号不能为空' }).not().isEmpty(),
+        // platform_name
+        check('platform_name', { msg: '平台姓名不能为空' }).not().isEmpty(),
+        // bank_user_name
+        check('bank_user_name', { msg: '银行账户姓名不能为空' }).not().isEmpty(),
+        // bank_account_number
+        check('bank_account_number', { msg: '银行卡号不能为空' }).not().isEmpty(),
+        // bank_name
+        check('bank_name', { msg: '开户行不能为空' }).not().isEmpty()
+    ]
+}
+
+exports.account_security_verification = () => {
+    return [
         check('payment_password', { msg: '支付密码不能为空' }).not().isEmpty()
     ]
 }

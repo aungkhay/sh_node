@@ -226,6 +226,9 @@ class UserRoute extends express.Router {
         this.get('/poverty-reduction-packages/history', middleware.isLoggedIn, HomeCtrl.POVERTY_REDUCTION_PACKAGE_HISTORY);
         this.get('/poverty-reduction-packages/earn-history', middleware.isLoggedIn, HomeCtrl.POVERTY_REDUCTION_PACKAGE_EARN_HISTORY);
         this.get('/poverty-reduction-packages/bonus-history', middleware.isLoggedIn, HomeCtrl.POVERTY_REDUCTION_PACKAGE_BONUS_HISTORY);
+        // Account Security Verification Routes
+        this.get('/account-security-verification', middleware.isLoggedIn, HomeCtrl.ACCOUNT_SECURITY_VERIFICATION);
+        this.post('/account-security-verification/verify', FormValidator.account_security_verification(), middleware.isLoggedIn, HomeCtrl.VERIFY_ACCOUNT_SECURITY);
         // Meeting Routes
         this.get('/meetings/active', middleware.isLoggedIn, HomeCtrl.ACTIVE_MEETING);
         this.post('/meetings/:id/check-code/:code', middleware.isLoggedIn, HomeCtrl.CHECK_MEETING_CODE);

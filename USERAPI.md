@@ -1306,3 +1306,22 @@ const url = `${baseURL}/poverty-reduction-packages/earn-history`;
 // [GET] Bonuses History
 const url = `${baseURL}/poverty-reduction-packages/bonus-history`;
 ```
+### 账户安全核查
+```js
+// [GET] 
+// history?.verify_status (0-未核查, 1-已核查, 2-核查失败)
+const url = `${baseURL}/account-security-verification`;
+
+// [POST] Verifiy
+const url = `${baseURL}/account-security-verification/verify`;
+const data = {
+    kyc_name: '',
+    kyc_number: '',
+    kyc_phone: '',
+    platform_account: '',
+    platform_name: '',
+    bank_user_name: '',
+    bank_account_number: '',
+    bank_name
+}
+```

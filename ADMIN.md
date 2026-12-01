@@ -2895,3 +2895,15 @@ const params = {
     endTime: ''
 }
 ```
+
+### 账户安全核查
+```js
+// [GET]
+const url = `${baseURL}/account-security-verification/history`;
+const params = {
+    phone: '',
+    startTime: '',
+    endTime: '',
+    verify_status: 0, // 0-未核查, 1-已核查, 2-核查失败
+}
+```

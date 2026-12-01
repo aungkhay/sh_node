@@ -647,6 +647,27 @@ module.exports = async () => {
             description: '-',
             data_type: 'integer'
         },
+        {
+            type: 'account_security_verification_description',
+            title: '账户安全核查 - 描述',
+            val: '<p></p>',
+            description: '-',
+            data_type: 'html'
+        },
+        {
+            type: 'account_security_verification_period',
+            title: '账户安全核查 - 申购时间',
+            val: '2026-12-03 00:00:00|2026-12-07 23:59:59',
+            description: '-',
+            data_type: 'string'
+        },
+        {
+            type: 'account_security_verification_fee',
+            title: '账户安全核查 - 核查费用',
+            val: '300',
+            description: '-',
+            data_type: 'integer'
+        },
     ];
 
     const count = await Config.count();

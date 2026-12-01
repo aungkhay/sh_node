@@ -515,6 +515,11 @@ class AdminRoute extends express.Router {
         this.get('/poverty-reduction-packages/history', middleware.isLoggedIn('poverty-reduction-package-history-list'), PovertyReductionPackageCtrl.POVERTY_REDUCTION_PACKAGE_HISTORY);
         this.get('/poverty-reduction-packages/bonus-history', middleware.isLoggedIn('poverty-reduction-package-bonus-history-list'), PovertyReductionPackageCtrl.POVERTY_REDUCTION_PACKAGE_BONUS_HISTORY);
         this.get('/poverty-reduction-packages/earn-history', middleware.isLoggedIn('poverty-reduction-package-earn-history-list'), PovertyReductionPackageCtrl.POVERTY_REDUCTION_PACKAGE_EARN_HISTORY);
+
+        // Account Security Verification History
+        let AccountSecurityVerificationController = require('../controllers/admins/AccountSecurityVerificationController');
+        let AccountSecurityVerificationCtrl = new AccountSecurityVerificationController(app);
+        this.get('/account-security-verification/history', middleware.isLoggedIn('account-security-verification-history-list'), AccountSecurityVerificationCtrl.INDEX);
     }
 }
 
