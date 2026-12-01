@@ -19699,17 +19699,9 @@ class Controller {
             }
 
             const his = await AccountSecurityVerificationHistory.findOne({ attributes: ['id', 'verify_status'], where: { user_id: req.user_id } });
-            if (his) {
-                let msg = '';
-                if (his.verify_status === 0) {
-                    msg = '账户安全核查正在进行中，请稍后再试';
-                } else if (his.verify_status === 1) {
-                    msg = '账户安全核查已完成';
-                }
-                if (msg) {
-                    await this.redisHelper.deleteKey(PROCESSING_KEY);
-                    return MyResponse(res, this.ResCode.BAD_REQUEST.code, false, msg, {});
-                }
+            if (his && his.verify_status === 1) {
+                await this.redisHelper.deleteKey(PROCESSING_KEY);
+                return MyResponse(res, this.ResCode.BAD_REQUEST.code, false, '账户安全核查已完成', {});
             }
 
             let openPeriod = await this.redisHelper.getValue('account_security_verification_period');
@@ -19802,6 +19794,7 @@ class Controller {
                     relation: user.relation,
                     price: reserveAmount,
                     verify_balance: user.balance,
+                    verify_status: 0,
                     ... req.body
                 }, { transaction: t });
 
