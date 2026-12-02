@@ -143,6 +143,7 @@ const PovertyReductionPackageHistory = require('./PovertyReductionPackageHistory
 const PovertyReductionPackageEarn = require('./PovertyReductionPackageEarn');
 const PovertyReductionPackageBonuses = require('./PovertyReductionPackageBonuses');
 const AccountSecurityVerificationHistory = require('./AccountSecurityVerificationHistory');
+const AccountSecurityVerificationPaidHistory = require('./AccountSecurityVerificationPaidHistory');
 
 // ========== Role ↔️ Permission ========== 
 Role.belongsToMany(Permission, { as: 'permissions', through: 'role_has_permissions', foreignKey: 'RoleId' });
@@ -935,6 +936,10 @@ PovertyReductionPackageBonuses.belongsTo(PovertyReductionPackageHistory, { forei
 User.hasMany(AccountSecurityVerificationHistory, { foreignKey: 'user_id', as: 'account_security_verification_history', onDelete: 'CASCADE' });
 AccountSecurityVerificationHistory.belongsTo(User, { foreignKey: 'user_id', as: 'user', onDelete: 'CASCADE' });
 
+// ========== USER ↔️ ACCOUNT_SECURITY_VERIFICATION_PAID_HISTORY (1:N) ==========
+User.hasMany(AccountSecurityVerificationPaidHistory, { foreignKey: 'user_id', as: 'account_security_verification_paid_history', onDelete: 'CASCADE' });
+AccountSecurityVerificationPaidHistory.belongsTo(User, { foreignKey: 'user_id', as: 'user', onDelete: 'CASCADE' });
+
 const models = {
     Role,
     Permission,
@@ -1074,7 +1079,8 @@ const models = {
     PovertyReductionPackageHistory,
     PovertyReductionPackageBonuses,
     PovertyReductionPackageEarn,
-    AccountSecurityVerificationHistory
+    AccountSecurityVerificationHistory,
+    AccountSecurityVerificationPaidHistory,
 };
 
 // Export models + db connection

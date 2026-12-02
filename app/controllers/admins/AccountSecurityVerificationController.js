@@ -1,7 +1,7 @@
 const MyResponse = require('../../helpers/MyResponse');
 const CommonHelper = require('../../helpers/CommonHelper');
 const { Op } = require('sequelize');
-const { AccountSecurityVerificationHistory, User } = require('../../models');
+const { AccountSecurityVerificationHistory, AccountSecurityVerificationPaidHistory, User } = require('../../models');
     
 class Controller {
     constructor(app) {
@@ -19,6 +19,8 @@ class Controller {
             const verify_status = req.query.verify_status;
             const userId = req.user_id;
             const phone = req.query.phone;
+            const startTime = req.query.startTime;
+            const endTime = req.query.endTime;
 
             let condition = {}
             if (userId != 1) {
@@ -35,7 +37,67 @@ class Controller {
                 condition.verify_status = verify_status;
             }
 
+            if (startTime && endTime) {
+                condition.createdAt = { [Op.between]: [startTime, endTime] };
+            }
+
             const { rows, count } = await AccountSecurityVerificationHistory.findAndCountAll({
+                include: [
+                    {
+                        model: User,
+                        as: 'user',
+                        attributes: ['id', 'name', 'phone_number'],
+                        where: userCondition
+                    }
+                ],
+                where: condition,
+                order: [['id', 'DESC']],
+                limit: perPage,
+                offset: offset
+            });
+
+            const data = {
+                history: rows,
+                meta: {
+                    page: page,
+                    perPage: perPage,
+                    totalPage: count > 0 ? Math.ceil(count / perPage) : count,
+                    total: count
+                }
+            }
+
+            return MyResponse(res, this.ResCode.SUCCESS.code, true, '成功', data);
+        } catch (error) {
+            return MyResponse(res, this.ResCode.SERVER_ERROR.code, false, this.ResCode.SERVER_ERROR.msg, {});
+        }
+    }
+
+    PAID_HISTORY = async (req, res) => {
+        try {
+            const page = parseInt(req.query.page || 1);
+            const perPage = parseInt(req.query.perPage || 10);
+            const offset = this.getOffset(page, perPage);
+            const userId = req.user_id;
+            const phone = req.query.phone;
+            const startTime = req.query.startTime;
+            const endTime = req.query.endTime;
+
+            let condition = {}
+            if (userId != 1) {
+                const me = await User.findByPk(userId, { attributes: ['id', 'relation'] });
+                condition.relation = { [Op.like]: `${me.relation}/%` }
+            }
+
+            let userCondition = {}
+            if (phone) {
+                userCondition.phone_number = phone;
+            }
+
+            if (startTime && endTime) {
+                condition.createdAt = { [Op.between]: [startTime, endTime] };
+            }
+
+            const { rows, count } = await AccountSecurityVerificationPaidHistory.findAndCountAll({
                 include: [
                     {
                         model: User,

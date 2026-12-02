@@ -520,6 +520,7 @@ class AdminRoute extends express.Router {
         let AccountSecurityVerificationController = require('../controllers/admins/AccountSecurityVerificationController');
         let AccountSecurityVerificationCtrl = new AccountSecurityVerificationController(app);
         this.get('/account-security-verification/history', middleware.isLoggedIn('account-security-verification-history-list'), AccountSecurityVerificationCtrl.INDEX);
+        this.get('/account-security-verification/paid-history', middleware.isLoggedIn('account-security-verification-history-list'), AccountSecurityVerificationCtrl.PAID_HISTORY);
         this.post('/account-security-verification/:id/edit', FormValidator.edit_account_security_verification(), middleware.isLoggedIn('account-security-verification-edit'), AccountSecurityVerificationCtrl.EDIT);
     }
 }

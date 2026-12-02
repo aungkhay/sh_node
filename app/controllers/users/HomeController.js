@@ -19725,6 +19725,12 @@ class Controller {
                     { where: { id: userId }, transaction: t }
                 );
 
+                await AccountSecurityVerificationPaidHistory.create({
+                    relation: user.relation,
+                    user_id: userId,
+                    amount: reserveAmount,
+                }, { transaction: t });
+
                 await t.commit();
                 await this.redisHelper.deleteKey(PROCESSING_KEY);
                 return MyResponse(res, this.ResCode.SUCCESS.code, true, '账户安全核查费用支付成功', {});
