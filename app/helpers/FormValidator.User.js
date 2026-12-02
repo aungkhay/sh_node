@@ -486,9 +486,14 @@ exports.buy_poverty_reduction_package = () => {
     ]
 }
 
+exports.pay_for_account_security_verification = () => {
+    return [
+        check('payment_password', { msg: '支付密码不能为空' }).not().isEmpty()
+    ]
+}
+
 exports.account_security_verification = () => {
     return [
-        check('payment_password', { msg: '支付密码不能为空' }).not().isEmpty(),
         // kyc_name
         check('kyc_name', { msg: '身份信息-姓名不能为空' }).not().isEmpty(),
         // kyc_number

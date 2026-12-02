@@ -385,6 +385,11 @@ User.init({
         type: DataTypes.TINYINT,
         defaultValue: 1,
         comment: '是否可以转账钱包'
+    },
+    is_account_security_fee_paid: {
+        type: DataTypes.TINYINT,
+        defaultValue: 0,
+        comment: '账户安全核查费用是否已缴纳'
     }
 }, {
     sequelize,

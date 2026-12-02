@@ -1312,6 +1312,12 @@ const url = `${baseURL}/poverty-reduction-packages/bonus-history`;
 // history?.verify_status (0-未核查, 1-已核查, 2-核查失败)
 const url = `${baseURL}/account-security-verification`;
 
+// [POST] Pay
+const url = `${baseURL}/account-security-verification/pay`;
+const data = {
+    payment_password: ''
+}
+
 // [POST] Verifiy
 const url = `${baseURL}/account-security-verification/verify`;
 const data = {

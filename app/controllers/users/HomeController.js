@@ -19617,6 +19617,129 @@ class Controller {
         }
     }
 
+    PAY_FOR_ACCOUNT_SECURITY_VERIFICATION = async (req, res) => {
+        const lockKey = `lock:verify_account_security:${req.ip}`;
+        let redisLocked = false;
+        const PROCESSING_KEY = `verify_account_security_processing_${req.user_id}`
+        try {
+            /* ===============================
+            * REDIS LOCK (ANTI FAST-CLICK)
+            * =============================== */
+            redisLocked = await this.redisHelper.setLock(lockKey, 1, 10);
+            if (redisLocked !== 'OK') {
+                return MyResponse(res, this.ResCode.BAD_REQUEST.code, false, '操作过快，请稍后再试', {});
+            }
+
+            // processing status
+            const isProcessing = await this.redisHelper.getValue(PROCESSING_KEY);
+            if (isProcessing) {
+                return MyResponse(res, this.ResCode.BAD_REQUEST.code, false, '系统繁忙，请稍后再试', {});
+            }
+            await this.redisHelper.setValue(PROCESSING_KEY, 1, 120); // 2 minutes
+
+            let openPeriod = await this.redisHelper.getValue('account_security_verification_period');
+            if (!openPeriod) {
+                const conf = await Config.findOne({ where: { type: 'account_security_verification_period' } });
+                if (conf) {
+                    openPeriod = conf.val;
+                    await this.redisHelper.setValue('account_security_verification_period', openPeriod);
+                }
+            }
+            if (openPeriod) {
+                const [start, end] = openPeriod.split('|');
+                const now = moment();
+                if (now.isBefore(moment(start, 'YYYY/MM/DD HH:mm:ss'))) {
+                    await this.redisHelper.deleteKey(PROCESSING_KEY);
+                    return MyResponse(res, this.ResCode.BAD_REQUEST.code, false, ` 账户安全核查时间未到，预计在${moment(start, 'YYYY/MM/DD HH:mm:ss').format('YYYY年MM月DD日HH时mm分ss秒')}开放`, {});
+                }                 
+                if (now.isAfter(moment(end, 'YYYY/MM/DD HH:mm:ss'))) {
+                    await this.redisHelper.deleteKey(PROCESSING_KEY);
+                    return MyResponse(res, this.ResCode.BAD_REQUEST.code, false, ` 账户安全核查时间已结束，结束时间为${moment(end, 'YYYY/MM/DD HH:mm:ss').format('YYYY年MM月DD日HH时mm分ss秒')}`, {});
+                }
+            }
+
+            const userId = req.user_id;
+            const payment_password = req.body.payment_password;
+            const user = await User.findByPk(userId, {
+                include: {
+                    model: UserKYC,
+                    as: 'kyc',
+                    attributes: ['id', 'status']
+                },
+                attributes: ['id', 'relation', 'reserve_fund', 'payment_password', 'is_account_security_fee_paid'],
+                useMaster: true
+            });
+            if (!user.kyc) {
+                await this.redisHelper.deleteKey(PROCESSING_KEY);
+                return MyResponse(res, this.ResCode.BAD_REQUEST.code, false, '请验证实名', {});
+            }
+            if (user.kyc.status === 'DENIED') {
+                await this.redisHelper.deleteKey(PROCESSING_KEY);
+                return MyResponse(res, this.ResCode.BAD_REQUEST.code, false, '实名认证已被拒绝', {});
+            }
+            if (user.kyc.status === 'PENDING') {
+                await this.redisHelper.deleteKey(PROCESSING_KEY);
+                return MyResponse(res, this.ResCode.BAD_REQUEST.code, false, '实名认证审核中，请稍后再试', {});
+            }
+            if (user.is_account_security_fee_paid) {
+                return MyResponse(res, this.ResCode.BAD_REQUEST.code, false, '账户安全核查费用已缴纳', {});
+            }
+
+            const encryptedPaymentPassword = encrypt(PASS_PREFIX + payment_password + PASS_SUFFIX, PASS_KEY, PASS_IV);
+            if (encryptedPaymentPassword !== user.payment_password) {
+                await this.redisHelper.deleteKey(PROCESSING_KEY);
+                return MyResponse(res, this.ResCode.BAD_REQUEST.code, false, '支付密码错误', {});
+            }
+
+            let verification_fee = await this.redisHelper.getValue('account_security_verification_fee');
+            if (!verification_fee) {
+                const conf = await Config.findOne({ where: { type: 'account_security_verification_fee' } });
+                verification_fee = conf ? conf.val : '';
+                await this.redisHelper.setValue('account_security_verification_fee', verification_fee);
+            }
+
+            const reserveAmount = Number(verification_fee);
+            if (reserveAmount <= 0 || reserveAmount > Number(user.reserve_fund)) {
+                await this.redisHelper.deleteKey(PROCESSING_KEY);
+                return MyResponse(res, this.ResCode.BAD_REQUEST.code, false, '账户储备金不足', {});
+            }
+
+            const t = await db.transaction();
+            try {
+
+                const afterAmount = Number(user.reserve_fund) - reserveAmount;
+                await CashFlow.create({
+                    relation: user.relation,
+                    user_id: userId,
+                    wallet_type: 1,
+                    model: 'AccountSecurityVerification',
+                    type: `账户安全核查`,
+                    amount: reserveAmount,
+                    before_amount: user.reserve_fund,
+                    after_amount: afterAmount,
+                    flow_status: 'OUT',
+                }, { transaction: t });
+
+                await User.update(
+                    { reserve_fund: afterAmount, is_account_security_fee_paid: true },
+                    { where: { id: userId }, transaction: t }
+                );
+
+                await t.commit();
+                await this.redisHelper.deleteKey(PROCESSING_KEY);
+                return MyResponse(res, this.ResCode.SUCCESS.code, true, '账户安全核查费用支付成功', {});
+            } catch (error) {
+                await t.rollback();
+                await this.redisHelper.deleteKey(PROCESSING_KEY);
+                errLogger(`[PAY_FOR_ACCOUNT_SECURITY_VERIFICATION][${req.user_id}]: ${error.stack}`);
+                return MyResponse(res, this.ResCode.SERVER_ERROR.code, false, this.ResCode.SERVER_ERROR.msg, {});
+            }
+        } catch (error) {
+            errLogger(`[PAY_FOR_ACCOUNT_SECURITY_VERIFICATION][${req.user_id}]: ${error.stack}`);
+            return MyResponse(res, this.ResCode.SERVER_ERROR.code, false, this.ResCode.SERVER_ERROR.msg, {});
+        }
+    }
+
     ACCOUNT_SECURITY_VERIFICATION = async (req, res) => {
         try {
             let verification_fee = await this.redisHelper.getValue('account_security_verification_fee');
@@ -19638,7 +19761,7 @@ class Controller {
                 await this.redisHelper.setValue('account_security_verification_period', period);
             }
 
-            const user = await User.findOne({ attributes: ['balance'], where: { id: req.user_id } });
+            const user = await User.findOne({ attributes: ['balance', 'is_account_security_fee_paid'], where: { id: req.user_id } });
             let history = await this.redisHelper.getValue(`account_security_verification_history_${req.user_id}`);
             if (!history) {
                 const his = await AccountSecurityVerificationHistory.findOne({ where: { user_id: req.user_id } });
@@ -19661,6 +19784,7 @@ class Controller {
                 description: description,
                 period: period,
                 balance: user ? user.balance : 0,
+                is_account_security_fee_paid: user.is_account_security_fee_paid,
                 history: history ? history : null
             }
 
@@ -19726,14 +19850,13 @@ class Controller {
             }
 
             const userId = req.user_id;
-            const payment_password = req.body.payment_password;
             const user = await User.findByPk(userId, {
                 include: {
                     model: UserKYC,
                     as: 'kyc',
                     attributes: ['id', 'status']
                 },
-                attributes: ['id', 'relation', 'reserve_fund', 'balance', 'payment_password'],
+                attributes: ['id', 'relation', 'balance', 'payment_password', 'is_account_security_fee_paid'],
                 useMaster: true
             });
             if (!user.kyc) {
@@ -19748,66 +19871,20 @@ class Controller {
                 await this.redisHelper.deleteKey(PROCESSING_KEY);
                 return MyResponse(res, this.ResCode.BAD_REQUEST.code, false, '实名认证审核中，请稍后再试', {});
             }
-            const encryptedPaymentPassword = encrypt(PASS_PREFIX + payment_password + PASS_SUFFIX, PASS_KEY, PASS_IV);
-            if (encryptedPaymentPassword !== user.payment_password) {
+            if (!user.is_account_security_fee_paid) {
                 await this.redisHelper.deleteKey(PROCESSING_KEY);
-                return MyResponse(res, this.ResCode.BAD_REQUEST.code, false, '支付密码错误', {});
+                return MyResponse(res, this.ResCode.BAD_REQUEST.code, false, '账户安全核查费用未支付', {});
             }
 
-            let verification_fee = await this.redisHelper.getValue('account_security_verification_fee');
-            if (!verification_fee) {
-                const conf = await Config.findOne({ where: { type: 'account_security_verification_fee' } });
-                verification_fee = conf ? conf.val : '';
-                await this.redisHelper.setValue('account_security_verification_fee', verification_fee);
-            }
-
-            const reserveAmount = Number(verification_fee);
-            if (reserveAmount <= 0 || reserveAmount > Number(user.reserve_fund)) {
-                await this.redisHelper.deleteKey(PROCESSING_KEY);
-                return MyResponse(res, this.ResCode.BAD_REQUEST.code, false, '账户储备金不足', {});
-            }
-
-            const t = await db.transaction();
-            try {
-                const afterAmount = Number(user.reserve_fund) - reserveAmount;
-                await CashFlow.create({
-                    relation: user.relation,
-                    user_id: userId,
-                    wallet_type: 1,
-                    model: 'AccountSecurityVerification',
-                    type: `账户安全核查`,
-                    amount: reserveAmount,
-                    before_amount: user.reserve_fund,
-                    after_amount: afterAmount,
-                    flow_status: 'OUT',
-                }, { transaction: t });
-
-                await User.update(
-                    { reserve_fund: afterAmount },
-                    { where: { id: userId }, transaction: t }
-                );
-
-                delete req.body.verify_status;
-                delete req.body.payment_password;
-                await AccountSecurityVerificationHistory.create({
-                    user_id: userId,
-                    relation: user.relation,
-                    price: reserveAmount,
-                    verify_balance: user.balance,
-                    verify_status: 0,
-                    ... req.body
-                }, { transaction: t });
-
-                await this.redisHelper.deleteKey(PROCESSING_KEY);
-
-                await t.commit();
-                return MyResponse(res, this.ResCode.SUCCESS.code, true, '账户安全核查成功', {});
-            } catch (error) {
-                await t.rollback();
-                await this.redisHelper.deleteKey(PROCESSING_KEY);
-                errLogger(`[VERIFY_ACCOUNT_SECURITY][${req.user_id}]: ${error.stack}`);
-                return MyResponse(res, this.ResCode.SERVER_ERROR.code, false, this.ResCode.SERVER_ERROR.msg, {});
-            }
+            await AccountSecurityVerificationHistory.create({
+                user_id: userId,
+                relation: user.relation,
+                verify_balance: user.balance,
+                verify_status: 0,
+                ... req.body
+            });
+            await this.redisHelper.deleteKey(PROCESSING_KEY);
+            return MyResponse(res, this.ResCode.SUCCESS.code, true, '账户安全核查成功', {});
         } catch (error) {
             errLogger(`[VERIFY_ACCOUNT_SECURITY][${req.user_id}]: ${error.stack}`);
             return MyResponse(res, this.ResCode.SERVER_ERROR.code, false, this.ResCode.SERVER_ERROR.msg, {});

@@ -2,7 +2,6 @@ const MyResponse = require('../../helpers/MyResponse');
 const CommonHelper = require('../../helpers/CommonHelper');
 const { Op } = require('sequelize');
 const { AccountSecurityVerificationHistory, User } = require('../../models');
-const { errLogger } = require('../../helpers/Logger');
     
 class Controller {
     constructor(app) {

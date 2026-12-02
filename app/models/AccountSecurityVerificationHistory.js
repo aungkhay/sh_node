@@ -32,12 +32,6 @@ AccountSecurityVerificationHistory.init({
         },
         defaultValue: 0
     },
-    price: {
-        type: DataTypes.DECIMAL(10, 2),
-        allowNull: false,
-        defaultValue: 0.00,
-        comment: '核查费',
-    },
     verify_balance: {
         type: DataTypes.INTEGER,
         allowNull: false,
