@@ -56,8 +56,10 @@ class Controller {
                 offset: offset
             });
 
+            const totalPaidAmount = await AccountSecurityVerificationPaidHistory.sum('amount');
             const data = {
                 history: rows,
+                total_paid_amount: totalPaidAmount,
                 meta: {
                     page: page,
                     perPage: perPage,

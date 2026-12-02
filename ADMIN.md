@@ -2907,6 +2907,14 @@ const params = {
     verify_status: 0, // 0-未核查, 1-已核查, 2-核查失败
 }
 
+// [GET]
+const url = `${baseURL}/account-security-verification/paid-history`;
+const params = {
+    phone: '',
+    startTime: '',
+    endTime: '',
+}
+
 // [POST] Edit
 const url = `${baseURL}/account-security-verification/${historyId}/edit`;
 const data = {
