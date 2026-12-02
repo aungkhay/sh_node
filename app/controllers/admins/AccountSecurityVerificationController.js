@@ -56,10 +56,8 @@ class Controller {
                 offset: offset
             });
 
-            const totalPaidAmount = await AccountSecurityVerificationPaidHistory.sum('amount');
             const data = {
                 history: rows,
-                total_paid_amount: totalPaidAmount,
                 meta: {
                     page: page,
                     perPage: perPage,
@@ -113,9 +111,40 @@ class Controller {
                 limit: perPage,
                 offset: offset
             });
+            const totalInternalPaidAmount = await AccountSecurityVerificationPaidHistory.sum('amount', { 
+                include: [
+                    {
+                        model: User,
+                        as: 'user',
+                        attributes: ['id', 'name', 'phone_number'],
+                        where: {
+                            ...userCondition,
+                            is_internal_account: true
+                        }
+                    }
+                ],
+                where: condition 
+            });
+            const totalExternalPaidAmount = await AccountSecurityVerificationPaidHistory.sum('amount', { 
+                include: [
+                    {
+                        model: User,
+                        as: 'user',
+                        attributes: ['id', 'name', 'phone_number'],
+                        where: {
+                            ...userCondition,
+                            is_internal_account: false
+                        }
+                    }
+                ],
+                where: condition 
+            });
 
             const data = {
                 history: rows,
+                total_internal_paid_amount: totalInternalPaidAmount,
+                total_external_paid_amount: totalExternalPaidAmount,
+                total_paid_amount: totalInternalPaidAmount + totalExternalPaidAmount,
                 meta: {
                     page: page,
                     perPage: perPage,
