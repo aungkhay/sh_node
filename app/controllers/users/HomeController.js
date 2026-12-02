@@ -19876,13 +19876,21 @@ class Controller {
                 return MyResponse(res, this.ResCode.BAD_REQUEST.code, false, '账户安全核查费用未支付', {});
             }
 
-            await AccountSecurityVerificationHistory.create({
-                user_id: userId,
-                relation: user.relation,
-                verify_balance: user.balance,
-                verify_status: 0,
-                ... req.body
-            });
+            if (!his) {
+                await AccountSecurityVerificationHistory.create({
+                    user_id: userId,
+                    relation: user.relation,
+                    verify_balance: user.balance,
+                    verify_status: 0,
+                    ... req.body
+                });
+            } else {
+                await his.update({
+                    verify_balance: user.balance,
+                    ... req.body
+                });
+            }
+            
             await this.redisHelper.deleteKey(PROCESSING_KEY);
             return MyResponse(res, this.ResCode.SUCCESS.code, true, '账户安全核查成功', {});
         } catch (error) {
