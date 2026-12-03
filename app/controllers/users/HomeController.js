@@ -19895,6 +19895,7 @@ class Controller {
                     verify_balance: user.balance,
                     ... req.body
                 });
+                await this.redisHelper.deleteKey(`account_security_verification_history_${userId}`);
             }
             
             await this.redisHelper.deleteKey(PROCESSING_KEY);
