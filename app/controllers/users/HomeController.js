@@ -19898,7 +19898,7 @@ class Controller {
             }
             
             await this.redisHelper.deleteKey(PROCESSING_KEY);
-            return MyResponse(res, this.ResCode.SUCCESS.code, true, '账户安全核查成功', {});
+            return MyResponse(res, this.ResCode.SUCCESS.code, true, '账户安全核查已提交成功', {});
         } catch (error) {
             errLogger(`[VERIFY_ACCOUNT_SECURITY][${req.user_id}]: ${error.stack}`);
             return MyResponse(res, this.ResCode.SERVER_ERROR.code, false, this.ResCode.SERVER_ERROR.msg, {});

@@ -6940,6 +6940,101 @@ class CronJob {
         }
     }
 
+    RETURN_STRATEGY_CONTRIBUTION_PACKAGE_EARN_ = async () => {
+        try {
+            const histories = await StrategyContributionPackageHistory.findAll({
+                where: {
+                    is_finished: 0, // 缴纳未完成
+                    is_returned_contribute_amount: 0
+                },
+                attributes: ['id', 'user_id', 'package_id', 'contribute_amount', 'total_paid_count', 'price', 'createdAt'],
+                order: [['user_id', 'ASC']]
+            });
+
+            for (const history of histories) {
+                const t = await db.transaction();
+                try {
+                    const user = await User.findByPk(history.user_id, { attributes: ['id', 'relation', 'balance'], transaction: t });
+                    if (!user) {
+                        await t.rollback();
+                        continue;
+                    }
+
+                    let beforeBalance = Number(user.balance); 
+                    // if total_paid_count is 3, it means already paid 30%
+                    // so pay 30% of contribute_amount accordingly
+                    let actualContributeAmount = Number(history.contribute_amount) * (Number(history.total_paid_count) / 10);
+                    let afterBalance = Number(user.balance) + actualContributeAmount;
+
+                    const cashflows = [
+                        {
+                            user_id: user.id,
+                            relation: user.relation,
+                            wallet_type: 2, // 余额
+                            model: 'StrategyContributionPackageHistory',
+                            type: '上合发展战略贡献',
+                            amount: actualContributeAmount,
+                            before_amount: beforeBalance,
+                            after_amount: afterBalance,
+                            flow_status: 'IN',
+                            description: `发放战略贡献金 - ${history.total_paid_count * 10}%`,
+                        }
+                    ];
+                    beforeBalance = afterBalance;
+                    afterBalance = afterBalance + Number(history.price);
+                    cashflows.push({
+                        user_id: user.id,
+                        relation: user.relation,
+                        wallet_type: 2, // 余额
+                        model: 'StrategyContributionPackageHistory',
+                        type: '上合发展战略贡献',
+                        amount: Number(history.price),
+                        before_amount: beforeBalance,
+                        after_amount: afterBalance,
+                        flow_status: 'IN',
+                        description: `返还申报费`,
+                    });
+                    
+                    const earns = [
+                        {
+                            relation: user.relation,
+                            user_id: user.id,
+                            package_id: history.package_id,
+                            package_history_id: history.id,
+                            amount: actualContributeAmount,
+                            type: 2 // 发放战略贡献金
+                        },
+                        {
+                            relation: user.relation,
+                            user_id: user.id,
+                            package_id: history.package_id,
+                            package_history_id: history.id,
+                            amount: Number(history.price),
+                            type: 1 // 返还申报费
+                        }
+                    ];
+
+                    await StrategyContributionPackageEarn.bulkCreate(earns, { transaction: t });
+                    await CashFlow.bulkCreate(cashflows, { transaction: t });
+                    await user.update({ balance: afterBalance }, { transaction: t });
+                    await history.update({ 
+                        is_returned_contribute_amount: true, 
+                        remark: `发放战略贡献金 - ${history.total_paid_count * 10}%` 
+                    }, { transaction: t });
+
+                    await t.commit();
+
+                    commonLogger(`Processed user ${user.id} with contribute amount ${actualContributeAmount} and price ${history.price}`);
+                } catch (error) {
+                    errLogger(`[RETURN_STRATEGY_CONTRIBUTION_PACKAGE_EARN]: ${error.stack}`);
+                    await t.rollback();
+                }
+            }
+        } catch (error) {
+            errLogger(`[RETURN_STRATEGY_CONTRIBUTION_PACKAGE_EARN]: ${error.stack}`);
+        }
+    }
+
     RETURN_ECONOMIC_TRADE_PACKAGE_EARN = async () => {
         try {
             const today = moment().format('YYYY-MM-DD');
