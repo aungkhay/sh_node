@@ -102,6 +102,12 @@ SharedHomePackageHistory.init({
         defaultValue: false,
         comment: '是否完成',
     },
+    is_returned_price: {
+        type: DataTypes.BOOLEAN,
+        allowNull: false,
+        defaultValue: false,
+        comment: '是否已返还申报费',
+    },
     description: {
         type: DataTypes.STRING,
         allowNull: true,

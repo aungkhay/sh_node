@@ -6641,6 +6641,69 @@ class CronJob {
         }
     }
 
+    // NOT CRON
+    SHARED_HOME_RETURN_PRICE = async () => {
+        try {
+            const histories = await SharedHomePackageHistory.findAll({
+                include: {
+                    model: SharedHomePackage,
+                    as: 'package',
+                    attributes: ['id', 'product_name']
+                },
+                where: {
+                    is_returned_price: false,
+                },
+                order: [['user_id', 'ASC']]
+            });
+
+            for (const history of histories) {
+                const t = await db.transaction();
+                try {
+                    const user = await User.findByPk(history.user_id, { attributes: ['id', 'balance'], transaction: t });
+                    if (!user) {
+                        await t.rollback();
+                        continue;
+                    }
+                   
+                    const price = Number(history.price);
+                    await CashFlow.create({
+                        user_id: user.id,
+                        relation: user.relation,
+                        wallet_type: 2, // 余额
+                        model: 'SharedHomePackageHistory',
+                        type: '共建共同家园计划',
+                        amount: price,
+                        before_amount: user.balance,
+                        after_amount: Number(user.balance) + price,
+                        flow_status: 'IN',
+                        description: `${history.package ? history.package.product_name : ''} . 本金返还`,
+                    }, { transaction: t });
+
+                    await SharedHomePackageEarn.create({
+                        relation: history.relation,
+                        user_id: history.user_id,
+                        package_id: history.package_id,
+                        package_history_id: history.id,
+                        amount: price,
+                        type: 2, // 本金返还
+                    }, { transaction: t });
+
+                    await user.increment({ balance: price }, { transaction: t });
+
+                    await history.update({ is_returned_price: true }, { transaction: t });
+                    await t.commit();
+
+                    console.log(`[SHARED_HOME_RETURN_PRICE]: Successfully returned price for history ID ${history.id}`);
+                } catch (error) {
+                    errLogger(`[SHARED_HOME_RETURN_PRICE]: ${error.stack}`);
+                    await t.rollback();
+                }
+            }
+        } catch (error) {
+            errLogger(`[SHARED_HOME_RETURN_PRICE]: ${error.stack}`);
+        }
+    }
+
     SHARED_HOME_PACKAGE_EARN = async () => {
         try {
             const today = moment().startOf('day');
@@ -6735,29 +6798,30 @@ class CronJob {
                             description: `${history.package ? history.package.product_name : ''} . 收益`,
                         }
                     ]
-                    if (history.price >  0 && Number(releasedCount) === Number(history.release_earn_count_at)) {
-                        cashflows.push({
-                            user_id: user.id,
-                            relation: user.relation,
-                            wallet_type: 2, // 余额
-                            model: 'SharedHomePackageHistory',
-                            type: '共建共同家园计划',
-                            amount: history.price,
-                            before_amount: newBalance,
-                            after_amount: newBalance + Number(history.price),
-                            flow_status: 'IN',
-                            description: `${history.package ? history.package.product_name : ''} . 本金返还`,
-                        });
-                        newBalance += Number(history.price);
-                        await SharedHomePackageEarn.create({
-                            relation: history.relation,
-                            user_id: history.user_id,
-                            package_id: history.package_id,
-                            package_history_id: history.id,
-                            amount: history.price,
-                            type: 2, // 本金返还
-                        }, { transaction: t });
-                    }
+                    // if (history.is_returned_price === false && history.price >  0 && Number(releasedCount) === Number(history.release_earn_count_at)) {
+                    //     cashflows.push({
+                    //         user_id: user.id,
+                    //         relation: user.relation,
+                    //         wallet_type: 2, // 余额
+                    //         model: 'SharedHomePackageHistory',
+                    //         type: '共建共同家园计划',
+                    //         amount: history.price,
+                    //         before_amount: newBalance,
+                    //         after_amount: newBalance + Number(history.price),
+                    //         flow_status: 'IN',
+                    //         description: `${history.package ? history.package.product_name : ''} . 本金返还`,
+                    //     });
+                    //     newBalance += Number(history.price);
+                    //     await SharedHomePackageEarn.create({
+                    //         relation: history.relation,
+                    //         user_id: history.user_id,
+                    //         package_id: history.package_id,
+                    //         package_history_id: history.id,
+                    //         amount: history.price,
+                    //         type: 2, // 本金返还
+                    //     }, { transaction: t });
+                    //     await history.update({ is_returned_price: true }, { transaction: t })
+                    // }
                     
                     await CashFlow.bulkCreate(cashflows, { transaction: t });
                     await user.update({ balance: newBalance }, { transaction: t });
@@ -6828,7 +6892,7 @@ class CronJob {
                     await user.increment({ balance: amount }, { transaction: t });
                     const total_released_count = Number(history.total_released_count) + 1;
                     const historyUpdates = { total_released_count: total_released_count };
-                    if (total_released_count >= Number(history.total_count)) {
+                    if (total_released_count >= Number(history.period)) {
                         historyUpdates.is_finished = 1;
                     }
                     await history.update(historyUpdates, { transaction: t });
