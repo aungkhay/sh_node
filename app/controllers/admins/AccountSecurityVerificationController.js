@@ -272,9 +272,7 @@ class Controller {
                 }
 
                 await this.redisHelper.setValue(`account_security_verification_approved_ids`, JSON.stringify(ids));
-            }
-
-            if (is_approved_all) {
+            } else if (is_approved_all) {
                 await AccountSecurityVerificationHistory.update(
                     { verify_status: 1 },
                     { where: { verify_status: 0 } }
