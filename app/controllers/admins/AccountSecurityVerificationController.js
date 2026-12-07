@@ -36,7 +36,7 @@ class Controller {
                 userCondition.phone_number = phone;
             }
 
-            if (verify_status > 0) {
+            if (verify_status >= 0) {
                 condition.verify_status = verify_status;
             }
 
