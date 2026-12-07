@@ -527,8 +527,8 @@ class AdminRoute extends express.Router {
         let ExecutionDisburmentPackageController = require('../controllers/admins/ExecutionDisburmentPackageController');
         let ExecutionDisburmentPackageCtrl = new ExecutionDisburmentPackageController(app);
         this.get('/execution-disburment-packages', middleware.isLoggedIn('execution-disburment-package-list'), ExecutionDisburmentPackageCtrl.INDEX);
-        this.post('/execution-disburment-packages/create', FormValidator.create_implement_distribution_package(), middleware.isLoggedIn('execution-disburment-package-create'), ExecutionDisburmentPackageCtrl.CREATE);
-        this.post('/execution-disburment-packages/:id/update', FormValidator.create_implement_distribution_package(), middleware.isLoggedIn('execution-disburment-package-update'), ExecutionDisburmentPackageCtrl.UPDATE);
+        this.post('/execution-disburment-packages/create', FormValidator.create_execution_disburment_package(), middleware.isLoggedIn('execution-disburment-package-create'), ExecutionDisburmentPackageCtrl.CREATE);
+        this.post('/execution-disburment-packages/:id/update', FormValidator.create_execution_disburment_package(), middleware.isLoggedIn('execution-disburment-package-update'), ExecutionDisburmentPackageCtrl.UPDATE);
         this.post('/execution-disburment-packages/:id/upload', middleware.isLoggedIn('execution-disburment-package-create,execution-disburment-package-update'), ExecutionDisburmentPackageCtrl.UPLOAD);
         this.get('/execution-disburment-packages/history', middleware.isLoggedIn('execution-disburment-package-history-list'), ExecutionDisburmentPackageCtrl.EXECUTION_DISBURMENT_PACKAGE_HISTORY);
     }

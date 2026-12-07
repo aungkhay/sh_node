@@ -1842,7 +1842,7 @@ exports.edit_account_security_verification = () => {
     ]
 }
 
-exports.create_implement_distribution_package = () => {
+exports.create_execution_disburment_package = () => {
     return [
         check('product_name', { msg: '产品名称不能为空' }).not().isEmpty(),
         check('price').not().isEmpty().withMessage('申报费不能为空')

@@ -1,9 +1,9 @@
 const { Model, DataTypes } = require('sequelize');
 const sequelize = require('../connections/Mysql');
 const User = require('./User');
-const ImplementDistributionPackage = require('./ImplementDistributionPackage');
+const ExecutionDisburmentPackage = require('./ExecutionDisburmentPackage');
 
-class ImplementDistributionPackageHistory extends Model {
+class ExecutionDisburmentPackageHistory extends Model {
     toJSON() {
         let attributes = Object.assign({}, this.get())
         if (attributes.price)
@@ -16,7 +16,7 @@ class ImplementDistributionPackageHistory extends Model {
     }
 }
 
-ImplementDistributionPackageHistory.init({
+ExecutionDisburmentPackageHistory.init({
     id: {
         type: DataTypes.BIGINT,
         allowNull: false,
@@ -38,7 +38,7 @@ ImplementDistributionPackageHistory.init({
     package_id: {
         type: DataTypes.BIGINT,
         references: {
-            model: ImplementDistributionPackage,
+            model: ExecutionDisburmentPackage,
             key: 'id'
         },
         defaultValue: 0
@@ -93,8 +93,8 @@ ImplementDistributionPackageHistory.init({
     }
 }, {
     sequelize,
-    modelName: 'ImplementDistributionPackageHistory',
-    tableName: 'implement_distribution_package_history',
+    modelName: 'ExecutionDisburmentPackageHistory',
+    tableName: 'execution_disburment_package_history',
     timestamps: true,
     indexes: [
         {
@@ -110,4 +110,4 @@ ImplementDistributionPackageHistory.init({
     ]
 })
 
-module.exports = ImplementDistributionPackageHistory
+module.exports = ExecutionDisburmentPackageHistory
