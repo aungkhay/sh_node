@@ -7470,7 +7470,7 @@ class CronJob {
 
                     const paidHistory = await AccountSecurityVerificationPaidHistory.findOne({
                         where: { user_id: history.user_id, is_returned_amount: false },
-                        attributes: ['id', 'user_id', 'is_returned_amount'],
+                        attributes: ['id', 'user_id', 'amount', 'is_returned_amount'],
                         transaction: t
                     });
                     if (!paidHistory) {
