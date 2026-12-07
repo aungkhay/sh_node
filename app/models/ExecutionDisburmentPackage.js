@@ -6,8 +6,8 @@ class ExecutionDisburmentPackage extends Model {
         let attributes = Object.assign({}, this.get())
         if (attributes.price)
             attributes.price = Number(attributes.price);
-        if (attributes.limit_amount)
-            attributes.limit_amount = Number(attributes.limit_amount);
+        if (attributes.disburment_amount)
+            attributes.disburment_amount = Number(attributes.disburment_amount);
         if (attributes.tag)
             attributes.tag = attributes.tag.split('|');
 
