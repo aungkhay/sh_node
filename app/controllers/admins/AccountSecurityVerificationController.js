@@ -218,6 +218,9 @@ class Controller {
                 );
             }
 
+            // Log
+            await this.adminLogger(req, 'AccountSecurityVerificationHistory', 'update');
+
             return MyResponse(res, this.ResCode.SUCCESS.code, true, '成功', {});
         } catch (error) {
             return MyResponse(res, this.ResCode.SERVER_ERROR.code, false, this.ResCode.SERVER_ERROR.msg, {});
