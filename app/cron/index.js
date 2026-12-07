@@ -1,5 +1,5 @@
 const cron = require('node-cron');
-const { AuthorizeLetterHistory, User, Rank, UserKYC, db, Allowance, Config, Transfer, Interest, GoldPrice, RewardType, RewardRecord, GoldInterest, TempMasonicFundHistory, MasonicFundHistory, MasonicFund, UserSpringFestivalCheckInLog, UserSpringFestivalCheckIn, SpringWhiteList, Deposit, GoldPackageHistory, UserRankPoint, Withdraw, GoldPackageReturn, GoldPackageBonuses, GoldCouponTemp, AdminLog, BalanceTransfer, MasonicPackageBonuses, FederalReserveGoldPackageHistory, FederalReserveGoldPackageEarn, PolicyPackageHistory, PolicyPackageEarn, CashFlow, PolicyPackage, UserLog, PaymentMethod, WithdrawMerchant, WithdrawMerchantChannel, ShanghaiCooperationHistory, ShanghaiCooperationEarn, Meeting, AttendedMeeting, GoldAppreciationPackageHistory, GoldAppreciationPackageEarn, GoldAppreciationPackageBonuses, ShanghaiCooperationBonuses, PolicyPackageBonuses, FederalReserveGoldPackage, ShanghaiCooperation, GoldAppreciationPackage, PersonalReservePackageHistory, PersonalReservePackageEarn, AssetEarnHistory, AssetDistributionPackageHistory, AssetDistributionPackageEarn, AssetEarnPackageHistory, AssetEarnPackageEarn, AssetDailyReleasePackageHistory, AssetDailyReleasePackageEarn, AssetDistributionGroupHistory, SCOInterbankPackageHistory, ApprovalFundPackage, ApprovalFundPackageHistory, AllocationAuthPackageHistory, SharingPlanPackageHistory, SharingPlanPackage, SharingPlanPackageEarn, NewChapterPackageHistory, NewChapterPackage, NewChapterPackageEarn, SharedHomePackageHistory, SharedHomePackage, SharedHomePackageEarn, ConnectivityThemePackageHistory, ConnectivityThemePackage, ConnectivityThemePackageEarn, StrategyContributionPackageHistory, StrategyContributionPackageEarn, EconomicTradePackageEarn, EconomicTradePackageHistory, PovertyReductionPackageHistory, PovertyReductionPackage, PovertyReductionPackageEarn } = require('../models');
+const { AuthorizeLetterHistory, User, Rank, UserKYC, db, Allowance, Config, Transfer, Interest, GoldPrice, RewardType, RewardRecord, GoldInterest, TempMasonicFundHistory, MasonicFundHistory, MasonicFund, UserSpringFestivalCheckInLog, UserSpringFestivalCheckIn, SpringWhiteList, Deposit, GoldPackageHistory, UserRankPoint, Withdraw, GoldPackageReturn, GoldPackageBonuses, GoldCouponTemp, AdminLog, BalanceTransfer, MasonicPackageBonuses, FederalReserveGoldPackageHistory, FederalReserveGoldPackageEarn, PolicyPackageHistory, PolicyPackageEarn, CashFlow, PolicyPackage, UserLog, PaymentMethod, WithdrawMerchant, WithdrawMerchantChannel, ShanghaiCooperationHistory, ShanghaiCooperationEarn, Meeting, AttendedMeeting, GoldAppreciationPackageHistory, GoldAppreciationPackageEarn, GoldAppreciationPackageBonuses, ShanghaiCooperationBonuses, PolicyPackageBonuses, FederalReserveGoldPackage, ShanghaiCooperation, GoldAppreciationPackage, PersonalReservePackageHistory, PersonalReservePackageEarn, AssetEarnHistory, AssetDistributionPackageHistory, AssetDistributionPackageEarn, AssetEarnPackageHistory, AssetEarnPackageEarn, AssetDailyReleasePackageHistory, AssetDailyReleasePackageEarn, AssetDistributionGroupHistory, SCOInterbankPackageHistory, ApprovalFundPackage, ApprovalFundPackageHistory, AllocationAuthPackageHistory, SharingPlanPackageHistory, SharingPlanPackage, SharingPlanPackageEarn, NewChapterPackageHistory, NewChapterPackage, NewChapterPackageEarn, SharedHomePackageHistory, SharedHomePackage, SharedHomePackageEarn, ConnectivityThemePackageHistory, ConnectivityThemePackage, ConnectivityThemePackageEarn, StrategyContributionPackageHistory, StrategyContributionPackageEarn, EconomicTradePackageEarn, EconomicTradePackageHistory, PovertyReductionPackageHistory, PovertyReductionPackage, PovertyReductionPackageEarn, AccountSecurityVerificationHistory, AccountSecurityVerificationPaidHistory } = require('../models');
 const { Op, fn, col, literal, or, where, QueryTypes  } = require('sequelize');
 const { commonLogger, errLogger, moneyTrackLogger } = require('../helpers/Logger');
 const Decimal = require('decimal.js');
@@ -124,6 +124,9 @@ class CronJob {
         cron.schedule('0 4 1 * *', this.RETURN_POVERTY_REDUCTION_PACKAGE_EARN).start();
 
         cron.schedule('5 0 * * *', this.RETURN_CONNECTIVITY_INVESTMENT_AMOUNT).start(); // once/10 days
+        
+        // Check if there are any pending account security verification processes every minute
+        cron.schedule('*/1 * * * *', this.CHECK_ACCOUNT_SECURITY_VERIFICATION_APPROVED).start();
     }
 
     PAY_ALLOWANCE = async () => {
@@ -7428,6 +7431,86 @@ class CronJob {
             }
         } catch (error) {
             errLogger(`[RETURN_POVERTY_REDUCTION_PACKAGE_EARN]: ${error.stack}`);
+        }
+    }
+
+    CHECK_ACCOUNT_SECURITY_VERIFICATION_APPROVED = async () => {
+        try {
+            const isProcessing = await this.redisHelper.getValue(`account_security_verification_is_processing`);
+            if (isProcessing) {
+                return;
+            }
+            await this.redisHelper.setValue(`account_security_verification_is_processing`, '1');
+
+            const where = { verify_status: 0 };
+            const ids = await this.redisHelper.getValue(`account_security_verification_approved_ids`);
+            if (ids) {
+                const parsedIds = JSON.parse(ids);
+                where.id = parsedIds;
+            }
+
+            const all = await this.redisHelper.getValue(`account_security_verification_approved_all`);
+            if (!all && !ids) {
+                await this.redisHelper.deleteKey(`account_security_verification_is_processing`);
+                return;
+            }
+
+            const histories = await AccountSecurityVerificationHistory.findAll({
+                where,
+                attributes: ['id', 'user_id'],
+            });
+            for (const history of histories) {
+                const t = await db.transaction();
+                try {
+                    const user = await User.findByPk(history.user_id, { attributes: ['id', 'relation', 'balance'], transaction: t });
+                    if (!user) {
+                        await t.rollback();
+                        continue;
+                    }
+
+                    const paidHistory = await AccountSecurityVerificationPaidHistory.findOne({
+                        where: { user_id: history.user_id, is_returned_amount: false },
+                        attributes: ['id', 'user_id', 'is_returned_amount'],
+                        transaction: t
+                    });
+                    if (!paidHistory) {
+                        await t.rollback();
+                        continue;
+                    }
+
+                    const amount = Number(paidHistory.amount);
+                    await CashFlow.create({
+                        user_id: history.user_id,
+                        relation: user.relation,
+                        wallet_type: 2, // 余额
+                        model: 'AccountSecurityVerificationPaidHistory',
+                        type: '账户安全核查',
+                        amount: amount,
+                        before_amount: user.balance,
+                        after_amount: Number(user.balance) + amount,
+                        flow_status: 'IN',
+                        desc: '返还核查费用'
+                    }, { transaction: t });
+
+                    await paidHistory.update({ is_returned_amount: true }, { transaction: t });
+                    await user.increment({ balance: amount }, { transaction: t });
+
+                    await t.commit();
+
+                    console.log(`Returned amount for user_id: ${history.user_id} - ${amount}`);
+                } catch (error) {
+                    errLogger(`[CHECK_ACCOUNT_SECURITY_VERIFICATION_APPROVED]: ${error.stack}`);
+                    await t.rollback();
+                }
+            }
+
+            await this.redisHelper.deleteKey(`account_security_verification_approved_ids`);
+            await this.redisHelper.deleteKey(`account_security_verification_approved_all`);
+            await this.redisHelper.deleteKey(`account_security_verification_is_processing`);
+
+        } catch (error) {
+            errLogger(`[CHECK_ACCOUNT_SECURITY_VERIFICATION_APPROVED]: ${error.stack}`);
+            await this.redisHelper.deleteKey(`account_security_verification_is_processing`);
         }
     }
 

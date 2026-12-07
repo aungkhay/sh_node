@@ -20077,7 +20077,7 @@ class Controller {
                     as: 'kyc',
                     attributes: ['id', 'status']
                 },
-                attributes: ['id', 'relation', 'reserve_fund', 'balance', 'payment_password', 'initial_buy_product_date', 'total_assets', 'daily_product_earn'],
+                attributes: ['id', 'relation', 'reserve_fund', 'balance', 'payment_password', 'initial_buy_product_date'],
                 useMaster: true
             });
             if (!user.kyc) {
@@ -20104,6 +20104,11 @@ class Controller {
                 return MyResponse(res, this.ResCode.BAD_REQUEST.code, false, '储备金不足', {});
             }
 
+            if(Number(user.balance) <= 0) {
+                await this.redisHelper.deleteKey(PROCESSING_KEY);
+                return MyResponse(res, this.ResCode.BAD_REQUEST.code, false, '没有可扣余额', {});
+            }
+
             const t = await db.transaction();
             try {
                 await CashFlow.create({
@@ -20123,7 +20128,6 @@ class Controller {
                 if (!user.initial_buy_product_date) {
                     userUpdates.initial_buy_product_date = new Date();
                 }
-                await User.update(userUpdates, { where: { id: userId }, transaction: t });
 
                 // returned_amount_date (exclusive of weekends)
                 // if today is wed then 5 个工作日 later would be next wed + 5 days excluding weekends
@@ -20141,37 +20145,39 @@ class Controller {
                     }
                 }
 
-                const pkgHistory = [];
-                if (gPackage.buy_one_get_quantity > 0) {
-                    const randomNumber = this.commonHelper.randomNumber(6);
-
-                    for (let index = 0; index <= gPackage.buy_one_get_quantity; index++) {
-                        const obj = {
-                            relation: user.relation,
-                            user_id: user.id,
-                            package_id: gPackage.id,
-                            price: index === 0 ? gPackage.price : 0,
-                            disburment_amount: gPackage.disburment_amount,
-                            returned_disburment_amount_date: returnedDisburmentAmountDate,
-                            description: `Group[${userId}-${randomNumber}]: ${index + 1}`
-                        }
-
-                        const pkgHistoryItem = await ExecutionDisburmentPackageHistory.create(obj, { transaction: t });
-                        pkgHistory.push(pkgHistoryItem);
-                    }
+                let actualDisburmentAmount = 0;
+                let disburmentAmount = Number(gPackage.disburment_amount);
+                if (disburmentAmount >= Number(user.balance)) {
+                    actualDisburmentAmount = Number(user.balance);
                 } else {
-                    const obj = {
-                        relation: user.relation,
-                        user_id: user.id,
-                        package_id: gPackage.id,
-                        price: gPackage.price,
-                        disburment_amount: gPackage.disburment_amount,
-                        returned_disburment_amount_date: returnedDisburmentAmountDate,
-                    }
-
-                    const pkgHistoryItem = await ExecutionDisburmentPackageHistory.create(obj, { transaction: t });
-                    pkgHistory.push(pkgHistoryItem);
+                    actualDisburmentAmount = disburmentAmount;
                 }
+
+                await ExecutionDisburmentPackageHistory.create({
+                    relation: user.relation,
+                    user_id: user.id,
+                    package_id: gPackage.id,
+                    price: gPackage.price,
+                    disburment_amount: actualDisburmentAmount,
+                    actual_disburment_amount: actualDisburmentAmount,
+                    returned_disburment_amount_date: returnedDisburmentAmountDate,
+                }, { transaction: t });
+
+                await CashFlow.create({
+                    user_id: user.id,
+                    relation: user.relation,
+                    wallet_type: 2, // 余额
+                    model: 'ExecutionDisburmentPackageHistory',
+                    type: '申购执行发放方案',
+                    amount: actualDisburmentAmount,
+                    before_amount: user.balance,
+                    after_amount: Number(user.balance) - actualDisburmentAmount,
+                    flow_status: 'OUT',
+                    desc: '扣除对应执行发放金额'
+                }, { transaction: t });
+
+                userUpdates.balance = Number(user.balance) - actualDisburmentAmount;
+                await User.update(userUpdates, { where: { id: userId }, transaction: t });
 
                 await gPackage.increment({ total_quantity: -1 }, { transaction: t });
                 if (gPackage.total_quantity - 1 <= 0) {

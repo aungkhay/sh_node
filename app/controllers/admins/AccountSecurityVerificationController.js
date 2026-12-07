@@ -3,7 +3,7 @@ const CommonHelper = require('../../helpers/CommonHelper');
 const RedisHelper = require('../../helpers/RedisHelper');
 const { Op } = require('sequelize');
 let { validationResult } = require('express-validator');
-const { AccountSecurityVerificationHistory, AccountSecurityVerificationPaidHistory, User } = require('../../models');
+const { AccountSecurityVerificationHistory, AccountSecurityVerificationPaidHistory, User, db, CashFlow } = require('../../models');
     
 class Controller {
     constructor(app) {
@@ -180,18 +180,59 @@ class Controller {
                 return MyResponse(res, this.ResCode.BAD_REQUEST.code, false, '账户安全核查已完成', {});
             }
 
-            await item.update({
-                ... req.body
-            });
+            const t = await db.transaction();
+            try {
 
-            if (req.body.verify_status === 1) {
-                await this.redisHelper.deleteKey(`account_security_verification_history_${item.user_id}`);
+                const user = await User.findByPk(item.user_id, { attributes: ['id', 'relation', 'balance'] });
+                await item.update({
+                    ... req.body
+                }, { transaction: t });
+
+                if (req.body.verify_status === 1) {
+                    await this.redisHelper.deleteKey(`account_security_verification_history_${item.user_id}`);
+
+                    const paidHistory = await AccountSecurityVerificationPaidHistory.findOne({
+                        where: { user_id: item.user_id },
+                        attributes: ['id', 'amount', 'is_returned_amount'],
+                        transaction: t
+                    });
+
+                    if (!paidHistory) {
+                        throw new Error('未找到缴纳记录');
+                    }
+                    if (paidHistory.is_returned_amount === 1) {
+                        throw new Error('该缴纳记录已返还');
+                    }
+
+                    await paidHistory.update({ is_returned_amount: 1 }, { transaction: t });
+
+                    const amount = Number(paidHistory.amount);
+                    await CashFlow.create({
+                        user_id: item.user_id,
+                        relation: user.relation,
+                        wallet_type: 2, // 余额
+                        model: 'AccountSecurityVerificationPaidHistory',
+                        type: '账户安全核查',
+                        amount: amount,
+                        before_amount: user.balance,
+                        after_amount: Number(user.balance) + amount,
+                        flow_status: 'IN',
+                        desc: '返还核查费用'
+                    }, { transaction: t });
+
+                    await user.increment({ balance: amount }, { transaction: t });
+                }
+
+                // Log
+                await this.adminLogger(req, 'AccountSecurityVerificationHistory', 'update');
+                
+                await t.commit();
+                return MyResponse(res, this.ResCode.SUCCESS.code, true, '成功', {});
+            } catch (error) {
+                await t.rollback();
+                console.log(error);
+                return MyResponse(res, this.ResCode.BAD_REQUEST.code, false, error.message || '更新失败', {});
             }
-
-            // Log
-            await this.adminLogger(req, 'AccountSecurityVerificationHistory', 'update');
-
-            return MyResponse(res, this.ResCode.SUCCESS.code, true, '成功', {});
         } catch (error) {
             return MyResponse(res, this.ResCode.SERVER_ERROR.code, false, this.ResCode.SERVER_ERROR.msg, {});
         }
@@ -209,6 +250,12 @@ class Controller {
             if (!ids && !is_approved_all) {
                 return MyResponse(res, this.ResCode.BAD_REQUEST.code, false, '请选择要批准的记录或选择全部批准', {});
             }
+
+            const isProcessingIds = await this.redisHelper.getValue(`account_security_verification_approved_ids`);
+            const processingAll = await this.redisHelper.getValue(`account_security_verification_approved_all`);
+            if (isProcessingIds || processingAll) {
+                return MyResponse(res, this.ResCode.BAD_REQUEST.code, false, '正在处理，请稍后再试', {});
+            }
             
             if (ids && ids.length > 0) {
                 await AccountSecurityVerificationHistory.update(
@@ -221,8 +268,10 @@ class Controller {
                     where: { id: ids, verify_status: 0 }
                 });
                 for (const userId of userIds) {
-                    await this.redisHelper.deleteKey(`account_security_verification_history_${userId.user_id}`)
+                    await this.redisHelper.deleteKey(`account_security_verification_history_${userId.user_id}`);
                 }
+
+                await this.redisHelper.setValue(`account_security_verification_approved_ids`, JSON.stringify(ids));
             }
 
             if (is_approved_all) {
@@ -239,6 +288,7 @@ class Controller {
                 for (const userId of pendingUserIds) {
                     await this.redisHelper.deleteKey(`account_security_verification_history_${userId.user_id}`)
                 }
+                await this.redisHelper.setValue(`account_security_verification_approved_all`, '1');
             }
 
             // Log

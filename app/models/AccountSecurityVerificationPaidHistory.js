@@ -36,6 +36,12 @@ AccountSecurityVerificationPaidHistory.init({
         defaultValue: 0,
         comment: '核查费',
     },
+    is_returned_amount: {
+        type: DataTypes.BOOLEAN,
+        allowNull: false,
+        defaultValue: false,
+        comment: '是否已退还核查费'
+    }
 }, {
     sequelize,
     modelName: 'AccountSecurityVerificationPaidHistory',
