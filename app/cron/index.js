@@ -8685,6 +8685,89 @@ class CronJob {
             return MyResponse(res, this.ResCode.SERVER_ERROR.code, false, this.ResCode.SERVER_ERROR.msg, {});
         }
     }
+
+    // NOT CRON
+    FIX_ANNUAL_ALLOWANCE = async () => {
+        try {
+            // EconomicTradePackageHistory get distinct user_id
+            const distinctUserIds = await EconomicTradePackageHistory.findAll({
+                attributes: [[fn('DISTINCT', col('user_id')), 'user_id']],
+                // where: { user_id: 4103 }
+            });
+            
+            console.log(distinctUserIds.length, '*************************')
+
+            for (const user of distinctUserIds) {
+                const userId = user.user_id;
+                console.log(userId, '***************************')
+                // Your logic for each distinct user_id goes here
+
+                const t = await db.transaction();
+                try {
+                    const firstAnnual = await CashFlow.findOne({
+                        where: { 
+                            user_id: userId,
+                            wallet_type: 2,
+                            type: '多边经贸合作措施计划',
+                            description: '发放年度补助金'
+                        },
+                        attributes: ['id'],
+                        order: [['id', 'ASC']],
+                        transaction: t
+                    });
+                    // console.log(JSON.stringify(firstAnnual), '**************************')
+
+                    const lastCashflow = await CashFlow.findOne({
+                        where: { 
+                            user_id: userId,
+                            wallet_type: 2,
+                            id: {
+                                [Op.lt]: firstAnnual ? firstAnnual.id : 0
+                            }
+                        },
+                        attributes: ['id','after_amount'],
+                        order: [['id', 'DESC']],
+                        transaction: t
+                    });
+                    // console.log(JSON.stringify(lastCashflow), '**************************')
+                    const lastBalance = lastCashflow ? Number(lastCashflow.after_amount) : 0;
+                    const cashlfows = await CashFlow.findAll({
+                        where: {
+                            user_id: userId,
+                            wallet_type: 2,
+                            id: {
+                                [Op.gt]: lastCashflow ? lastCashflow.id : 0
+                            }
+                        },
+                        attributes: ['id','amount'],
+                        transaction: t
+                    });
+                    let totalBalance = lastBalance;
+                    for (const cf of cashlfows) {
+                        totalBalance += Number(cf.amount);
+                        await CashFlow.update(
+                            { before_amount: totalBalance - Number(cf.amount), after_amount: totalBalance },
+                            { where: { id: cf.id }, transaction: t }
+                        );
+                    }
+                    await User.update(
+                        { balance: totalBalance },
+                        { where: { id: userId }, transaction: t }
+                    );
+
+                    console.log(`User ${userId} total balance updated to ${totalBalance}`);
+                    await t.commit();
+                } catch (error) {
+                    console.error(`[FIX_ANNUAL_ALLOWANCE] User ${userId} failed:`, error);
+                    errLogger(`[FIX_ANNUAL_ALLOWANCE] User ${userId}: ${error.stack}`);
+                    await t.rollback();
+                }
+            }
+        } catch (error) {
+            console.error('[FIX_ANNUAL_ALLOWANCE] Failed:', error);
+            errLogger(`[FIX_ANNUAL_ALLOWANCE]: ${error.stack}`);
+        }
+    }
 }
 
 module.exports = CronJob;

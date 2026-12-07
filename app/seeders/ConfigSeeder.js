@@ -668,6 +668,20 @@ module.exports = async () => {
             description: '-',
             data_type: 'integer'
         },
+        {
+            type: 'execution_disburment_description',
+            title: '执行发放方案 - 描述',
+            val: '<p></p>',
+            description: '-',
+            data_type: 'html'
+        },
+        {
+            type: 'execution_disburment_period',
+            title: '执行发放方案 - 申购时间',
+            val: '2026-12-08 00:00:00|2026-12-12 23:59:59',
+            description: '-',
+            data_type: 'string'
+        },
     ];
 
     const count = await Config.count();

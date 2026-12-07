@@ -1,7 +1,7 @@
 const MyResponse = require('../../helpers/MyResponse');
 const CommonHelper = require('../../helpers/CommonHelper');
 const RedisHelper = require('../../helpers/RedisHelper');
-const { AuthorizeLetter, AuthorizeLetterHistory, Notification, News, UserCertificate, Certificate, Information, ReadNotification, SpecificUserNotification, Config, User, RewardType, RewardRecord, db, Rank, Allowance, Ticket, TicketRecord, InheritOwner, Interest, Transfer, MasonicFundHistory, MasonicFund, UserKYC, GoldPrice, UserGoldPrice, Banner, NewsLikes, GoldInterest, RedemptCode, UserRankPoint, GoldPackageHistory, GoldPackageBonuses, GoldPackageRepurchase, GoldPackageReturn, ReservePackageHistory, MasonicPackageHistory, FederalReserveGoldPackage, FederalReserveGoldPackageHistory, FederalReserveGoldPackageBonuses, FederalReserveGoldPackageEarn, Withdraw, AdminLog, BalanceTransfer, PolicyPackage, PolicyPackageHistory, PolicyPackageBonuses, PolicyPackageEarn, CashFlow, Meeting, AttendedMeeting, ShanghaiCooperation, ShanghaiCooperationHistory, ShanghaiCooperationBonuses, ShanghaiCooperationEarn, GoldAppreciationPackage, GoldAppreciationPackageHistory, GoldAppreciationPackageBonuses, GoldAppreciationPackageEarn, GoldAppreciationPackageFragment, PersonalReservePackage, PersonalReservePackageHistory, PersonalReservePackageBonuses, PersonalReservePackageEarn, AssetEarnHistory, AssetDistributionPackage, AssetDistributionPackageBonuses, AssetDistributionPackageHistory, AssetDistributionPackageEarn, AssetEarnPackage, AssetEarnPackageHistory, AssetEarnPackageEarn, AssetEarnPackageBonuses, AssetDailyReleasePackage, AssetDailyReleasePackageHistory, AssetDailyReleasePackageBonuses, AssetDailyReleasePackageEarn, AssetDistributionGroupHistory, SCOInterbankPackage, SCOInterbankPackageHistory, SCOInterbankPackageBonuses, SCOInterbankPackageEarn, ApprovalFundPackage, ApprovalFundPackageHistory, ApprovalFundPackageBonuses, AllocationAuthPackage, AllocationAuthPackageHistory, AllocationAuthPackageBonuses, AllocationAuthBankInfo, PriorityQueueingPackage, PriorityQueueingPackageHistory, PriorityQueueingPackageBonuses, SharingPlanPackage, SharingPlanPackageHistory, SharingPlanPackageBonuses, SharingPlanPackageEarn, NewChapterPackage, NewChapterPackageHistory, NewChapterPackageBonuses, NewChapterPackageEarn, SharedHomePackage, SharedHomePackageHistory, SharedHomePackageBonuses, SharedHomePackageEarn, ConnectivityThemePackage, ConnectivityThemePackageHistory, ConnectivityThemePackageBonuses, ConnectivityThemePackageEarn, StrategyContributionPackage, StrategyContributionPackageHistory, StrategyContributionPackageBonuses, StrategyContributionPackageEarn, EconomicTradePackage, EconomicTradePackageHistory, EconomicTradePackageEarn, EconomicTradePackageBonuses, PovertyReductionPackage, PovertyReductionPackageHistory, PovertyReductionPackageBonuses, PovertyReductionPackageEarn, AccountSecurityVerificationHistory, AccountSecurityVerificationPaidHistory } = require('../../models');
+const { AuthorizeLetter, AuthorizeLetterHistory, Notification, News, UserCertificate, Certificate, Information, ReadNotification, SpecificUserNotification, Config, User, RewardType, RewardRecord, db, Rank, Allowance, Ticket, TicketRecord, InheritOwner, Interest, Transfer, MasonicFundHistory, MasonicFund, UserKYC, GoldPrice, UserGoldPrice, Banner, NewsLikes, GoldInterest, RedemptCode, UserRankPoint, GoldPackageHistory, GoldPackageBonuses, GoldPackageRepurchase, GoldPackageReturn, ReservePackageHistory, MasonicPackageHistory, FederalReserveGoldPackage, FederalReserveGoldPackageHistory, FederalReserveGoldPackageBonuses, FederalReserveGoldPackageEarn, Withdraw, AdminLog, BalanceTransfer, PolicyPackage, PolicyPackageHistory, PolicyPackageBonuses, PolicyPackageEarn, CashFlow, Meeting, AttendedMeeting, ShanghaiCooperation, ShanghaiCooperationHistory, ShanghaiCooperationBonuses, ShanghaiCooperationEarn, GoldAppreciationPackage, GoldAppreciationPackageHistory, GoldAppreciationPackageBonuses, GoldAppreciationPackageEarn, GoldAppreciationPackageFragment, PersonalReservePackage, PersonalReservePackageHistory, PersonalReservePackageBonuses, PersonalReservePackageEarn, AssetEarnHistory, AssetDistributionPackage, AssetDistributionPackageBonuses, AssetDistributionPackageHistory, AssetDistributionPackageEarn, AssetEarnPackage, AssetEarnPackageHistory, AssetEarnPackageEarn, AssetEarnPackageBonuses, AssetDailyReleasePackage, AssetDailyReleasePackageHistory, AssetDailyReleasePackageBonuses, AssetDailyReleasePackageEarn, AssetDistributionGroupHistory, SCOInterbankPackage, SCOInterbankPackageHistory, SCOInterbankPackageBonuses, SCOInterbankPackageEarn, ApprovalFundPackage, ApprovalFundPackageHistory, ApprovalFundPackageBonuses, AllocationAuthPackage, AllocationAuthPackageHistory, AllocationAuthPackageBonuses, AllocationAuthBankInfo, PriorityQueueingPackage, PriorityQueueingPackageHistory, PriorityQueueingPackageBonuses, SharingPlanPackage, SharingPlanPackageHistory, SharingPlanPackageBonuses, SharingPlanPackageEarn, NewChapterPackage, NewChapterPackageHistory, NewChapterPackageBonuses, NewChapterPackageEarn, SharedHomePackage, SharedHomePackageHistory, SharedHomePackageBonuses, SharedHomePackageEarn, ConnectivityThemePackage, ConnectivityThemePackageHistory, ConnectivityThemePackageBonuses, ConnectivityThemePackageEarn, StrategyContributionPackage, StrategyContributionPackageHistory, StrategyContributionPackageBonuses, StrategyContributionPackageEarn, EconomicTradePackage, EconomicTradePackageHistory, EconomicTradePackageEarn, EconomicTradePackageBonuses, PovertyReductionPackage, PovertyReductionPackageHistory, PovertyReductionPackageBonuses, PovertyReductionPackageEarn, AccountSecurityVerificationHistory, AccountSecurityVerificationPaidHistory, ExecutionDisburmentPackage, ExecutionDisburmentPackageHistory } = require('../../models');
 const { Op, literal, Sequelize, QueryTypes, where, col, fn } = require('sequelize');
 const { errLogger, commonLogger } = require('../../helpers/Logger');
 let { validationResult } = require('express-validator');
@@ -19902,6 +19902,333 @@ class Controller {
             return MyResponse(res, this.ResCode.SUCCESS.code, true, '账户安全核查已提交成功', {});
         } catch (error) {
             errLogger(`[VERIFY_ACCOUNT_SECURITY][${req.user_id}]: ${error.stack}`);
+            return MyResponse(res, this.ResCode.SERVER_ERROR.code, false, this.ResCode.SERVER_ERROR.msg, {});
+        }
+    }
+
+    EXECUTION_DISBURMENT_PACKAGE = async (req, res) => {
+        try {
+            let packages = await this.redisHelper.getValue('execution_disburment_packages');
+            if (packages) {
+                packages = JSON.parse(packages);
+            } else {
+                packages = await ExecutionDisburmentPackage.findAll({
+                    where: {
+                        status: {
+                            [Op.ne]: 2
+                        }
+                    },
+                    useMaster: true
+                });
+                await this.redisHelper.setValue('execution_disburment_packages', JSON.stringify(packages));
+            }
+
+            let package_description = await this.redisHelper.getValue('execution_disburment_description');
+            if (!package_description) {
+                const conf = await Config.findOne({ where: { type: 'execution_disburment_description' } });
+                package_description = conf ? conf.val : '';
+                await this.redisHelper.setValue('execution_disburment_description', package_description);
+            }
+            let package_period = await this.redisHelper.getValue('execution_disburment_period');
+            if (!package_period) {
+                const conf = await Config.findOne({ where: { type: 'execution_disburment_period' } });
+                package_period = conf ? conf.val : '';
+                await this.redisHelper.setValue('execution_disburment_period', package_period);
+            }
+
+            const data = {
+                package_description: package_description,
+                package_period: package_period,
+                packages: packages
+            }
+
+            return MyResponse(res, this.ResCode.SUCCESS.code, true, '成功', data);
+        } catch (error) {
+            errLogger(`[EXECUTION_DISBURMENT_PACKAGE][${req.user_id}]: ${error.stack}`);
+            return MyResponse(res, this.ResCode.SERVER_ERROR.code, false, this.ResCode.SERVER_ERROR.msg, {});
+        }
+    }
+
+    BUY_EXECUTION_DISBURMENT_PACKAGE = async (req, res) => {
+
+        const lockKey = `lock:buy-execution-disburment-package:${req.ip}`;
+        let redisLocked = false;
+        const PROCESSING_KEY = `execution_disburment_package_processing_${req.user_id}`
+        try {
+            let buyOnOff = await this.redisHelper.getValue('buy_product_on_off');
+            if (!buyOnOff) {
+                const conf = await Config.findOne({ where: { type: 'buy_product_on_off' }, attributes: ['val'] });
+                buyOnOff = conf ? Number(conf.val) : 0;
+            }
+            if (Number(buyOnOff) === 0) {
+                return MyResponse(res, this.ResCode.BAD_REQUEST.code, false, '功能暂不可用', {});
+            }
+            
+            /* ===============================
+            * REDIS LOCK (ANTI FAST-CLICK)
+            * =============================== */
+            redisLocked = await this.redisHelper.setLock(lockKey, 1, 10);
+            if (redisLocked !== 'OK') {
+                return MyResponse(res, this.ResCode.BAD_REQUEST.code, false, '操作过快，请稍后再试', {});
+            }
+
+            // processing status
+            const isProcessing = await this.redisHelper.getValue(PROCESSING_KEY);
+            if (isProcessing) {
+                return MyResponse(res, this.ResCode.BAD_REQUEST.code, false, '系统繁忙，请稍后再试', {});
+            }
+            await this.redisHelper.setValue(PROCESSING_KEY, 1, 120); // 2 minutes
+
+            const err = validationResult(req);
+            const errors = this.commonHelper.validateForm(err);
+            if (!err.isEmpty()) {
+                await this.redisHelper.deleteKey(PROCESSING_KEY);
+                return MyResponse(res, this.ResCode.VALIDATE_FAIL.code, false, this.ResCode.VALIDATE_FAIL.msg, {}, errors);
+            }
+
+            let openPeriod = await this.redisHelper.getValue('execution_disburment_period');
+            if (!openPeriod) {
+                const conf = await Config.findOne({ where: { type: 'execution_disburment_period' } });
+                if (conf) {
+                    openPeriod = conf.val;
+                    await this.redisHelper.setValue('execution_disburment_period', openPeriod);
+                }
+            }
+            if (openPeriod) {
+                const [start, end] = openPeriod.split('|');
+                const now = moment();
+                if (now.isBefore(moment(start, 'YYYY/MM/DD HH:mm:ss'))) {
+                    await this.redisHelper.deleteKey(PROCESSING_KEY);
+                    return MyResponse(res, this.ResCode.BAD_REQUEST.code, false, ` 执行发放方案购买时间未到，预计在${moment(start, 'YYYY/MM/DD HH:mm:ss').format('YYYY年MM月DD日HH时mm分ss秒')}开放`, {});
+                }                 
+                if (now.isAfter(moment(end, 'YYYY/MM/DD HH:mm:ss'))) {
+                    await this.redisHelper.deleteKey(PROCESSING_KEY);
+                    return MyResponse(res, this.ResCode.BAD_REQUEST.code, false, ` 执行发放方案购买时间已结束，结束时间为${moment(end, 'YYYY/MM/DD HH:mm:ss').format('YYYY年MM月DD日HH时mm分ss秒')}`, {});
+                }
+            }
+
+            const userId = req.user_id;
+            const isAccountVerified = await AccountSecurityVerificationHistory.findOne({
+                where: {
+                    user_id: userId,
+                    verify_status: 1 // 已核查
+                },
+                attributes: ['id'],
+                useMaster: true
+            });
+            if (!isAccountVerified) {
+                await this.redisHelper.deleteKey(PROCESSING_KEY);
+                return MyResponse(res, this.ResCode.BAD_REQUEST.code, false, '请先完成账户安全核查，方可申请执行发放', {});
+            }
+            
+            const gPackage = await ExecutionDisburmentPackage.findByPk(req.params.id, { useMaster: true });
+            if (!gPackage) {
+                await this.redisHelper.deleteKey(PROCESSING_KEY);
+                return MyResponse(res, this.ResCode.NOT_FOUND.code, false, '方案不存在', {});
+            }
+
+            if (gPackage.status === 2) {
+                await this.redisHelper.deleteKey(PROCESSING_KEY);
+                return MyResponse(res, this.ResCode.BAD_REQUEST.code, false, '方案已下架', {});
+            }
+
+            if (gPackage.status === 3) {
+                await this.redisHelper.deleteKey(PROCESSING_KEY);
+                return MyResponse(res, this.ResCode.BAD_REQUEST.code, false, '方案已售罄', {});
+            }
+
+            if (gPackage.purchase_limit === 'DAILY' && gPackage.quantity_limit > 0) {
+                const historyCount = await ExecutionDisburmentPackageHistory.count({
+                    where: {
+                        user_id: userId,
+                        createdAt: {
+                            [Op.between]: [moment().startOf('day').toDate(), moment().endOf('day').toDate()]
+                        },
+                        price: { [Op.gt]: 0 },
+                    },
+                    useMaster: true
+                });
+                if (historyCount >= gPackage.quantity_limit) {
+                    await this.redisHelper.deleteKey(PROCESSING_KEY);
+                    return MyResponse(res, this.ResCode.BAD_REQUEST.code, false, '今日已购买过该方案', {});
+                }
+            }
+
+            if (gPackage.purchase_limit === 'TOTAL' && gPackage.quantity_limit > 0) {
+                const historyCount = await ExecutionDisburmentPackageHistory.count({
+                    where: {
+                        user_id: userId,
+                        package_id: gPackage.id,
+                        price: { [Op.gt]: 0 },
+                    },
+                    useMaster: true
+                });
+                console.log(historyCount, gPackage.quantity_limit);
+                if (historyCount >= gPackage.quantity_limit) {
+                    await this.redisHelper.deleteKey(PROCESSING_KEY);
+                    return MyResponse(res, this.ResCode.BAD_REQUEST.code, false, '您已经购买了该方案', {});
+                }
+            }
+
+            const payment_password = req.body.payment_password;
+            const user = await User.findByPk(userId, {
+                include: {
+                    model: UserKYC,
+                    as: 'kyc',
+                    attributes: ['id', 'status']
+                },
+                attributes: ['id', 'relation', 'reserve_fund', 'balance', 'payment_password', 'initial_buy_product_date', 'total_assets', 'daily_product_earn'],
+                useMaster: true
+            });
+            if (!user.kyc) {
+                await this.redisHelper.deleteKey(PROCESSING_KEY);
+                return MyResponse(res, this.ResCode.BAD_REQUEST.code, false, '请验证实名', {});
+            }
+            if (user.kyc.status === 'DENIED') {
+                await this.redisHelper.deleteKey(PROCESSING_KEY);
+                return MyResponse(res, this.ResCode.BAD_REQUEST.code, false, '实名认证已被拒绝', {});
+            }
+            if (user.kyc.status === 'PENDING') {
+                await this.redisHelper.deleteKey(PROCESSING_KEY);
+                return MyResponse(res, this.ResCode.BAD_REQUEST.code, false, '实名认证审核中，请稍后再试', {});
+            }
+            const encryptedPaymentPassword = encrypt(PASS_PREFIX + payment_password + PASS_SUFFIX, PASS_KEY, PASS_IV);
+            if (encryptedPaymentPassword !== user.payment_password) {
+                await this.redisHelper.deleteKey(PROCESSING_KEY);
+                return MyResponse(res, this.ResCode.BAD_REQUEST.code, false, '支付密码错误', {});
+            }
+
+            let reserveAmount = Number(gPackage.price);
+            if (Number(user.reserve_fund) < Number(gPackage.price)) {
+                await this.redisHelper.deleteKey(PROCESSING_KEY);
+                return MyResponse(res, this.ResCode.BAD_REQUEST.code, false, '储备金不足', {});
+            }
+
+            const t = await db.transaction();
+            try {
+                await CashFlow.create({
+                    relation: user.relation,
+                    user_id: userId,
+                    wallet_type: 1,
+                    model: 'ExecutionDisburmentPackageHistory',
+                    type: `申购执行发放方案`,
+                    amount: reserveAmount,
+                    before_amount: Number(user.reserve_fund),
+                    after_amount: Number(user.reserve_fund) - reserveAmount,
+                    flow_status: 'OUT',
+                    description: `${gPackage.product_name}`,
+                }, { transaction: t });
+
+                const userUpdates = { reserve_fund: Number(user.reserve_fund) - reserveAmount };
+                if (!user.initial_buy_product_date) {
+                    userUpdates.initial_buy_product_date = new Date();
+                }
+                await User.update(userUpdates, { where: { id: userId }, transaction: t });
+
+                // returned_amount_date (exclusive of weekends)
+                // if today is wed then 5 个工作日 later would be next wed + 5 days excluding weekends
+                const returnedDisburmentAmountDate = new Date();
+                let remainingWorkdays = 5;
+
+                while (remainingWorkdays > 0) {
+                    returnedDisburmentAmountDate.setDate(
+                        returnedDisburmentAmountDate.getDate() + 1
+                    );
+
+                    const day = returnedDisburmentAmountDate.getDay();
+                    if (day !== 0 && day !== 6) {
+                        remainingWorkdays--;
+                    }
+                }
+
+                const pkgHistory = [];
+                if (gPackage.buy_one_get_quantity > 0) {
+                    const randomNumber = this.commonHelper.randomNumber(6);
+
+                    for (let index = 0; index <= gPackage.buy_one_get_quantity; index++) {
+                        const obj = {
+                            relation: user.relation,
+                            user_id: user.id,
+                            package_id: gPackage.id,
+                            price: index === 0 ? gPackage.price : 0,
+                            disburment_amount: gPackage.disburment_amount,
+                            returned_disburment_amount_date: returnedDisburmentAmountDate,
+                            description: `Group[${userId}-${randomNumber}]: ${index + 1}`
+                        }
+
+                        const pkgHistoryItem = await ExecutionDisburmentPackageHistory.create(obj, { transaction: t });
+                        pkgHistory.push(pkgHistoryItem);
+                    }
+                } else {
+                    const obj = {
+                        relation: user.relation,
+                        user_id: user.id,
+                        package_id: gPackage.id,
+                        price: gPackage.price,
+                        disburment_amount: gPackage.disburment_amount,
+                        returned_disburment_amount_date: returnedDisburmentAmountDate,
+                    }
+
+                    const pkgHistoryItem = await ExecutionDisburmentPackageHistory.create(obj, { transaction: t });
+                    pkgHistory.push(pkgHistoryItem);
+                }
+
+                await gPackage.increment({ total_quantity: -1 }, { transaction: t });
+                if (gPackage.total_quantity - 1 <= 0) {
+                    await gPackage.update({ status: 3, total_quantity: 0 }, { transaction: t }); // sold out
+                }
+
+                await t.commit();
+                await this.redisHelper.deleteKey(PROCESSING_KEY);
+                return MyResponse(res, this.ResCode.SUCCESS.code, true, '申购成功', {});
+
+            } catch (error) {
+                console.log(error);
+                await t.rollback();
+                await this.redisHelper.deleteKey(PROCESSING_KEY);
+                return MyResponse(res, this.ResCode.DB_ERROR.code, false, '申购失败', {}); 
+            }
+        } catch (error) {
+            errLogger(`[BUY_EXECUTION_DISBURMENT_PACKAGE][${req.user_id}]: ${error.stack}`);
+            await this.redisHelper.deleteKey(PROCESSING_KEY);
+            return MyResponse(res, this.ResCode.SERVER_ERROR.code, false, this.ResCode.SERVER_ERROR.msg, {}); 
+        }
+    }
+
+    EXECUTION_DISBURMENT_PACKAGE_HISTORY = async (req, res) => {
+        try {
+            const userId = req.user_id;
+            const page = parseInt(req.query.page || 1);
+            const perPage = parseInt(req.query.perPage || 10);
+            const offset = this.getOffset(page, perPage);
+
+            const { rows, count } = await ExecutionDisburmentPackageHistory.findAndCountAll({
+                include: {
+                    model: ExecutionDisburmentPackage,
+                    as: 'package',
+                    attributes: ['id', 'product_name']
+                },
+                where: { 
+                    user_id: userId,
+                },
+                attributes: ['id', 'price', 'disburment_amount', 'description', 'createdAt'],
+                order: [['id', 'DESC']],
+                limit: perPage,
+                offset: offset,
+            });
+
+            const data = {
+                history: rows,
+                meta: {
+                    page: page,
+                    perPage: perPage,
+                    totalPage: count > 0 ? Math.ceil(count / perPage) : count,
+                    total: count
+                }
+            }
+            return MyResponse(res, this.ResCode.SUCCESS.code, true, '成功', data);
+        } catch (error) {
+            errLogger(`[EXECUTION_DISBURMENT_PACKAGE_HISTORY][${req.user_id}]: ${error.stack}`);
             return MyResponse(res, this.ResCode.SERVER_ERROR.code, false, this.ResCode.SERVER_ERROR.msg, {});
         }
     }

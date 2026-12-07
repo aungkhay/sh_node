@@ -1331,3 +1331,18 @@ const data = {
     bank_name
 }
 ```
+
+### 执行发放方案
+```js
+// [GET] Packages
+const url = `${baseURL}/execution-disburment-packages`;
+
+// [POST] Buy Package
+const url = `${baseURL}/execution-disburment-packages/${pkgID}/buy`;
+const data = {
+    payment_password: ''
+}
+
+// [GET] Package History
+const url = `${baseURL}/execution-disburment-packages/history`;
+```

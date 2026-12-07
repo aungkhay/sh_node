@@ -144,6 +144,8 @@ const PovertyReductionPackageEarn = require('./PovertyReductionPackageEarn');
 const PovertyReductionPackageBonuses = require('./PovertyReductionPackageBonuses');
 const AccountSecurityVerificationHistory = require('./AccountSecurityVerificationHistory');
 const AccountSecurityVerificationPaidHistory = require('./AccountSecurityVerificationPaidHistory');
+const ExecutionDisburmentPackage = require('./ExecutionDisburmentPackage');
+const ExecutionDisburmentPackageHistory = require('./ExecutionDisburmentPackageHistory');
 
 // ========== Role ↔️ Permission ========== 
 Role.belongsToMany(Permission, { as: 'permissions', through: 'role_has_permissions', foreignKey: 'RoleId' });
@@ -940,6 +942,14 @@ AccountSecurityVerificationHistory.belongsTo(User, { foreignKey: 'user_id', as: 
 User.hasMany(AccountSecurityVerificationPaidHistory, { foreignKey: 'user_id', as: 'account_security_verification_paid_history', onDelete: 'CASCADE' });
 AccountSecurityVerificationPaidHistory.belongsTo(User, { foreignKey: 'user_id', as: 'user', onDelete: 'CASCADE' });
 
+// ========== USER ↔️ IMPLEMENT_DISTRIBUTION_PACKAGE_HISTORY (1:N) ==========
+User.hasMany(ImplementDistributionPackageHistory, { foreignKey: 'user_id', as: 'implement_distribution_package_histories', onDelete: 'CASCADE' });
+ImplementDistributionPackageHistory.belongsTo(User, { foreignKey: 'user_id', as: 'user', onDelete: 'CASCADE' });
+
+// ========== EXECUTION_DISBURMENT_PACKAGE ↔️ EXECUTION_DISBURMENT_PACKAGE_HISTORY (1:N) ==========
+ExecutionDisburmentPackage.hasMany(ExecutionDisburmentPackageHistory, { foreignKey: 'package_id', as: 'histories', onDelete: 'CASCADE' });
+ExecutionDisburmentPackageHistory.belongsTo(ExecutionDisburmentPackage, { foreignKey: 'package_id', as: 'package', onDelete: 'CASCADE' });
+
 const models = {
     Role,
     Permission,
@@ -1081,6 +1091,8 @@ const models = {
     PovertyReductionPackageEarn,
     AccountSecurityVerificationHistory,
     AccountSecurityVerificationPaidHistory,
+    ExecutionDisburmentPackage,
+    ExecutionDisburmentPackageHistory,
 };
 
 // Export models + db connection

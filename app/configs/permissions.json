@@ -247,6 +247,11 @@
     { "model": "账户安全核查", "title": "缴纳记录", "name": "account-security-verification-history-list" },
     { "model": "账户安全核查", "title": "编辑", "name": "account-security-verification-edit" },
 
+    { "model": "执行发放方案", "title": "产品列表", "name": "execution-disburment-package-list" },
+    { "model": "执行发放方案", "title": "创建", "name": "execution-disburment-package-create" },
+    { "model": "执行发放方案", "title": "编辑", "name": "execution-disburment-package-update" },
+    { "model": "执行发放方案", "title": "购买记录", "name": "execution-disburment-package-history-list" },
+
     { "model": "弹劾管理", "title": "列表", "name": "impeachment-list" },
     { "model": "弹劾管理", "title": "更新", "name": "impeachment-update" },
 

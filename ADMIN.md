@@ -2929,3 +2929,50 @@ const data = {
     verify_status: 0, // 0-未核查, 2-核查失败
 }
 ```
+
+###  执行发放方案
+``` js
+// [GET] Package List
+const url = `${baseURL}/execution-disburment-packages`;
+
+// [POST] CREATE | UPDATE
+const url = `${baseURL}/execution-disburment-packages/create`;
+const url = `${baseURL}/execution-disburment-packages/${pkgID}/update`;
+const data = {
+    product_name: '',
+    price: 200, // 执行费
+    disburment_amount: 1000, // 执行发放金额
+    purchase_limit: 'NONE', // 限购方式: NONE-不限购, DAILY-每日限购, TOTAL-累计限购
+    quantity_limit: 0, // optional 限购数量
+    total_quantity: 100, // 总发售数量
+    buy_one_get_quantity: 0, // default 0 | 0表示不赠送
+    description: '备注：申购完成，每月10日发放互联互通金。',
+    status: 1, // 1-在售, 2-下架, 3-售罄
+    tag: [] // optional (no need to add key if empty)
+}
+
+// [POST] Upload Product Cover Image
+const url = `${baseURL}/execution-disburment-packages/${packageId}/upload`;
+const formData = new FormData();
+formData.append('image', file, file.name.toLocaleLowerCase());
+const config = {
+    method: 'POST',
+    maxBodyLength: Infinity,
+    url: url,
+    headers: {
+        'Content-Type': 'multipart/form-data'
+    },
+    data: formData
+}
+await axios(config);
+
+// [GET] Package History
+const url = `${baseURL}/execution-disburment-packages/history`;
+const params = {
+    phone: '',
+    packageId: '',
+    startTime: '',
+    endTime: '',
+    is_internal_account: 0,
+}
+```

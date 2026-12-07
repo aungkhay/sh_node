@@ -81,6 +81,12 @@ ConnectivityThemePackageHistory.init({
         defaultValue: false,
         comment: '是否已归还优质投资金',
     },
+    is_returned_price: {
+        type: DataTypes.BOOLEAN,
+        allowNull: false,
+        defaultValue: false,
+        comment: '是否已返还申购费',
+    },
     total_released_count: {
         type: DataTypes.INTEGER,
         allowNull: false,
