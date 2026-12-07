@@ -217,7 +217,7 @@ class Controller {
                         before_amount: user.balance,
                         after_amount: Number(user.balance) + amount,
                         flow_status: 'IN',
-                        desc: '返还核查费用'
+                        description: '返还核查费用'
                     }, { transaction: t });
 
                     await user.increment({ balance: amount }, { transaction: t });
