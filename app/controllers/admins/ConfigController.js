@@ -129,9 +129,9 @@ class Controller {
                 'execution_disburment_period'
             ];
             const configs = await Config.findAll({
-                where: {
-                    type: types
-                }
+                // where: {
+                //     type: types
+                // }
             });
 
             return MyResponse(res, this.ResCode.SUCCESS.code, true, '成功', configs);
