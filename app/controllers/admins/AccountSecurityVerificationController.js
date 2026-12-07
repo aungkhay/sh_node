@@ -1,5 +1,6 @@
 const MyResponse = require('../../helpers/MyResponse');
 const CommonHelper = require('../../helpers/CommonHelper');
+const RedisHelper = require('../../helpers/RedisHelper');
 const { Op } = require('sequelize');
 let { validationResult } = require('express-validator');
 const { AccountSecurityVerificationHistory, AccountSecurityVerificationPaidHistory, User } = require('../../models');
@@ -10,6 +11,7 @@ class Controller {
         this.ResCode = this.commonHelper.ResCode;
         this.getOffset = this.commonHelper.getOffset;
         this.adminLogger = this.commonHelper.adminLogger;
+        this.redisHelper = new RedisHelper(app);
     }
 
     INDEX = async (req, res) => {
@@ -182,6 +184,10 @@ class Controller {
                 ... req.body
             });
 
+            if (req.body.verify_status === 1) {
+                await this.redisHelper.deleteKey(`account_security_verification_history_${item.user_id}`);
+            }
+
             // Log
             await this.adminLogger(req, 'AccountSecurityVerificationHistory', 'update');
 
@@ -209,6 +215,14 @@ class Controller {
                     { verify_status: 1 },
                     { where: { id: ids, verify_status: 0 } }
                 );
+
+                const userIds = await AccountSecurityVerificationHistory.findAll({
+                    attributes: ['user_id'],
+                    where: { id: ids, verify_status: 0 }
+                });
+                for (const userId of userIds) {
+                    await this.redisHelper.deleteKey(`account_security_verification_history_${userId.user_id}`)
+                }
             }
 
             if (is_approved_all) {
@@ -216,6 +230,15 @@ class Controller {
                     { verify_status: 1 },
                     { where: { verify_status: 0 } }
                 );
+
+                // Delete Redis cache for all users with pending verification
+                const pendingUserIds = await AccountSecurityVerificationHistory.findAll({
+                    attributes: ['user_id'],
+                    where: { verify_status: 0 }
+                });
+                for (const userId of pendingUserIds) {
+                    await this.redisHelper.deleteKey(`account_security_verification_history_${userId.user_id}`)
+                }
             }
 
             // Log
