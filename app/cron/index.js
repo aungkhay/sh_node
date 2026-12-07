@@ -7494,6 +7494,7 @@ class CronJob {
 
                     await paidHistory.update({ is_returned_amount: true }, { transaction: t });
                     await user.increment({ balance: amount }, { transaction: t });
+                    await history.update({ is_returned_amount: true }, { transaction: t });
 
                     await t.commit();
 
