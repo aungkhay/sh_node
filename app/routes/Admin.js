@@ -522,6 +522,7 @@ class AdminRoute extends express.Router {
         this.get('/account-security-verification/history', middleware.isLoggedIn('account-security-verification-history-list'), AccountSecurityVerificationCtrl.INDEX);
         this.get('/account-security-verification/paid-history', middleware.isLoggedIn('account-security-verification-history-list'), AccountSecurityVerificationCtrl.PAID_HISTORY);
         this.post('/account-security-verification/:id/edit', FormValidator.edit_account_security_verification(), middleware.isLoggedIn('account-security-verification-edit'), AccountSecurityVerificationCtrl.EDIT);
+        this.post('/account-security-verification/approved-multiple', FormValidator.approved_multiple_account_security_verification(), middleware.isLoggedIn('account-security-verification-approve-multiple'), AccountSecurityVerificationCtrl.APPROVED_MULTIPLE);
 
         // Execution Disburment Package
         let ExecutionDisburmentPackageController = require('../controllers/admins/ExecutionDisburmentPackageController');

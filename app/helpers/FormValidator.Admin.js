@@ -1842,6 +1842,14 @@ exports.edit_account_security_verification = () => {
     ]
 }
 
+exports.approved_multiple_account_security_verification = () => {
+    return [
+        // ids or is_approved_all
+        check('ids').optional({ checkFalsy: true }).isArray({ min: 1 }).withMessage('请选择要批准的记录'),
+        check('is_approved_all').optional({ checkFalsy: true }).isBoolean().withMessage('是否批准全部必须是布尔值')
+    ]
+}
+
 exports.create_execution_disburment_package = () => {
     return [
         check('product_name', { msg: '产品名称不能为空' }).not().isEmpty(),

@@ -8768,6 +8768,77 @@ class CronJob {
             errLogger(`[FIX_ANNUAL_ALLOWANCE]: ${error.stack}`);
         }
     }
+
+    // NOT CRON
+    PAID_CONNECTIVITY_THEME_PRICE = async () => {
+        try {
+            const histories = await ConnectivityThemePackageHistory.findAll({
+                include: {
+                    model: ConnectivityThemePackage,
+                    as: 'package',
+                    attributes: ['id', 'product_name']
+                },
+                where: {
+                    is_returned_price: false,
+                    price: {
+                        [Op.gt]: 0
+                    },
+                    package_id: {
+                        [Op.gt]: 1
+                    }
+                },
+                attributes: ['id', 'user_id', 'package_id', 'price', 'relation'],
+                order: [['id', 'ASC']]
+            });
+            for (const history of histories) {
+                const t = await db.transaction();
+                try {
+                    const user = await User.findOne({ where: { id: history.user_id }, attributes: ['id', 'balance'], transaction: t });
+                    if (!user) {
+                        await t.rollback();
+                        continue;
+                    }
+
+                    const originPrice = Number(history.price);
+                    const beforeBalance = Number(user.balance);
+                    const afterBalance = beforeBalance + originPrice;
+                    await CashFlow.create({
+                        user_id: user.id,
+                        relation: history.relation,
+                        wallet_type: 2, // 余额
+                        model: 'ConnectivityThemePackageHistory',
+                        type: '上合互联互通计划收益',
+                        amount: originPrice,
+                        before_amount: beforeBalance,
+                        after_amount: afterBalance,
+                        flow_status: 'IN',
+                        description: `返还申购费 . 补发: ${history.package.product_name}`,
+                    }, { transaction: t });
+
+                    await ConnectivityThemePackageHistory.update(
+                        { is_returned_price: true },
+                        { where: { id: history.id }, transaction: t }
+                    );
+
+                    await User.update(
+                        { balance: afterBalance },
+                        { where: { id: user.id }, transaction: t }
+                    );
+
+                    await t.commit();
+
+                    console.log(`[PAID_CONNECTIVITY_THEME_PRICE] History ${history.id} succeeded. ${originPrice}`);
+                } catch (error) {
+                    console.error(`[PAID_CONNECTIVITY_THEME_PRICE] History ${history.id} failed:`, error);
+                    errLogger(`[PAID_CONNECTIVITY_THEME_PRICE] History ${history.id}: ${error.stack}`);
+                    await t.rollback();
+                }
+            }
+        } catch (error) {
+            console.error('[PAID_CONNECTIVITY_THEME_PRICE] Failed:', error);
+            errLogger(`[PAID_CONNECTIVITY_THEME_PRICE]: ${error.stack}`);
+        }
+    }
 }
 
 module.exports = CronJob;

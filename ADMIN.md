@@ -2928,6 +2928,13 @@ const data = {
     bank_name: '',
     verify_status: 0, // 0-未核查, 2-核查失败
 }
+
+// [POST] Approve
+const url = `${baseURL}/account-security-verification/approved-multiple`;
+const data = {
+    ids: [], // optional | min: 1
+    is_approved_all: true, // optional true, false
+}
 ```
 
 ###  执行发放方案

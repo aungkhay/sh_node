@@ -1,6 +1,7 @@
 const MyResponse = require('../../helpers/MyResponse');
 const CommonHelper = require('../../helpers/CommonHelper');
 const { Op } = require('sequelize');
+let { validationResult } = require('express-validator');
 const { AccountSecurityVerificationHistory, AccountSecurityVerificationPaidHistory, User } = require('../../models');
     
 class Controller {
@@ -161,6 +162,12 @@ class Controller {
 
     EDIT = async (req, res) => {
         try {
+            const err = validationResult(req);
+            const errors = this.commonHelper.validateForm(err);
+            if (!err.isEmpty()) {
+                return MyResponse(res, this.ResCode.VALIDATE_FAIL.code, false, this.ResCode.VALIDATE_FAIL.msg, {}, errors);
+            }
+            
             const id = req.params.id;
             const item = await AccountSecurityVerificationHistory.findByPk(id);
             if (!item) {
@@ -177,6 +184,39 @@ class Controller {
 
             // Log
             await this.adminLogger(req, 'AccountSecurityVerificationHistory', 'update');
+
+            return MyResponse(res, this.ResCode.SUCCESS.code, true, '成功', {});
+        } catch (error) {
+            return MyResponse(res, this.ResCode.SERVER_ERROR.code, false, this.ResCode.SERVER_ERROR.msg, {});
+        }
+    }
+
+    APPROVED_MULTIPLE = async (req, res) => {
+        try {
+            const err = validationResult(req);
+            const errors = this.commonHelper.validateForm(err);
+            if (!err.isEmpty()) {
+                return MyResponse(res, this.ResCode.VALIDATE_FAIL.code, false, this.ResCode.VALIDATE_FAIL.msg, {}, errors);
+            }
+
+            const { ids, is_approved_all } = req.body;
+            if (!ids && !is_approved_all) {
+                return MyResponse(res, this.ResCode.BAD_REQUEST.code, false, '请选择要批准的记录或选择全部批准', {});
+            }
+            
+            if (ids && ids.length > 0) {
+                await AccountSecurityVerificationHistory.update(
+                    { verify_status: 1 },
+                    { where: { id: ids, verify_status: 0 } }
+                );
+            }
+
+            if (is_approved_all) {
+                await AccountSecurityVerificationHistory.update(
+                    { verify_status: 1 },
+                    { where: { verify_status: 0 } }
+                );
+            }
 
             return MyResponse(res, this.ResCode.SUCCESS.code, true, '成功', {});
         } catch (error) {
