@@ -258,11 +258,6 @@ class Controller {
             }
             
             if (ids && ids.length > 0) {
-                await AccountSecurityVerificationHistory.update(
-                    { verify_status: 1 },
-                    { where: { id: ids, verify_status: 0 } }
-                );
-
                 const userIds = await AccountSecurityVerificationHistory.findAll({
                     attributes: ['user_id'],
                     where: { id: ids, verify_status: 0 }
@@ -273,12 +268,6 @@ class Controller {
 
                 await this.redisHelper.setValue(`account_security_verification_approved_ids`, JSON.stringify(ids));
             } else if (is_approved_all) {
-                await AccountSecurityVerificationHistory.update(
-                    { verify_status: 1 },
-                    { where: { verify_status: 0 } }
-                );
-
-                // Delete Redis cache for all users with pending verification
                 const pendingUserIds = await AccountSecurityVerificationHistory.findAll({
                     attributes: ['user_id'],
                     where: { verify_status: 0 }
