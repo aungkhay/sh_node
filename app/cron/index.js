@@ -7462,7 +7462,11 @@ class CronJob {
             for (const history of histories) {
                 const t = await db.transaction();
                 try {
-                    const user = await User.findByPk(history.user_id, { attributes: ['id', 'relation', 'balance'], transaction: t });
+                    const user = await User.findByPk(history.user_id, { 
+                        attributes: ['id', 'relation', 'balance'], 
+                        lock: t.LOCK.UPDATE,
+                        transaction: t 
+                    });
                     if (!user) {
                         await t.rollback();
                         continue;

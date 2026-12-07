@@ -262,9 +262,14 @@ class Controller {
                     attributes: ['user_id'],
                     where: { id: ids, verify_status: 0 }
                 });
-                for (const userId of userIds) {
-                    await this.redisHelper.deleteKey(`account_security_verification_history_${userId.user_id}`);
-                }
+
+                const keys = userIds.map(
+                    ({ user_id }) => `account_security_verification_history_${user_id}`
+                );
+                // for (const userId of userIds) {
+                //     await this.redisHelper.deleteKey(`account_security_verification_history_${userId.user_id}`);
+                // }
+                await this.redisHelper.deleteKeys(keys);
 
                 await this.redisHelper.setValue(`account_security_verification_approved_ids`, JSON.stringify(ids));
             } else if (is_approved_all) {
@@ -272,9 +277,13 @@ class Controller {
                     attributes: ['user_id'],
                     where: { verify_status: 0 }
                 });
-                for (const userId of pendingUserIds) {
-                    await this.redisHelper.deleteKey(`account_security_verification_history_${userId.user_id}`)
-                }
+                const keys = pendingUserIds.map(
+                    ({ user_id }) => `account_security_verification_history_${user_id}`
+                );
+                // for (const userId of pendingUserIds) {
+                //     await this.redisHelper.deleteKey(`account_security_verification_history_${userId.user_id}`)
+                // }
+                await this.redisHelper.deleteKeys(keys);
                 await this.redisHelper.setValue(`account_security_verification_approved_all`, '1');
             }
 

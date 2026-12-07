@@ -81,6 +81,21 @@ class Helper {
         }
     }
 
+    deleteKeys = async (keys, batchSize = 1000) => {
+        if (!keys || !keys.length) return 0;
+
+        const newKeys = keys.map(key => this.prefix ? `${prefix}_${key}` : key);
+        let deletedCount = 0;
+
+        for (let i = 0; i < newKeys.length; i += batchSize) {
+            deletedCount += await this.redis.del(
+                ...newKeys.slice(i, i + batchSize)
+            );
+        }
+
+        return deletedCount;
+    };
+
     decrementValue = async (key) => {
         try {
             var newKey = key;
