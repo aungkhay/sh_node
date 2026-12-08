@@ -176,19 +176,24 @@ class Controller {
                 return MyResponse(res, this.ResCode.BAD_REQUEST.code, false, '记录不存在', {});
             }
 
-            if (item.verify_status === 1) {
-                return MyResponse(res, this.ResCode.BAD_REQUEST.code, false, '账户安全核查已完成', {});
-            }
+            // if (item.verify_status === 1) {
+            //     return MyResponse(res, this.ResCode.BAD_REQUEST.code, false, '账户安全核查已完成', {});
+            // }
 
             const t = await db.transaction();
             try {
 
                 const user = await User.findByPk(item.user_id, { attributes: ['id', 'relation', 'balance'] });
+
+                const params = Object.assign({}, req.body);
+                if (params.verify_status === 1 && item.verify_status === 1) {
+                    delete params.verify_status;
+                }
                 await item.update({
-                    ... req.body
+                    ... params
                 }, { transaction: t });
 
-                if (req.body.verify_status === 1) {
+                if (req.body.verify_status === 1 && item.verify_status === 0) {
                     await this.redisHelper.deleteKey(`account_security_verification_history_${item.user_id}`);
 
                     const paidHistory = await AccountSecurityVerificationPaidHistory.findOne({
