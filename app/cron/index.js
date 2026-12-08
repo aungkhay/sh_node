@@ -7499,7 +7499,6 @@ class CronJob {
                     await paidHistory.update({ is_returned_amount: true }, { transaction: t });
                     await user.increment({ balance: amount }, { transaction: t });
                     await history.update({ verify_status: 1 }, { transaction: t });
-                    await this.redisHelper.deleteKey(`account_security_verification_history_${item.user_id}`);
                     await this.redisHelper.deleteKey(`account_security_verification_history_${history.user_id}`);
 
                     await t.commit();
