@@ -19772,7 +19772,7 @@ class Controller {
             if (!history) {
                 const his = await AccountSecurityVerificationHistory.findOne({ where: { user_id: req.user_id } });
                 if (his) {
-                    await this.redisHelper.setValue(`account_security_verification_history_${req.user_id}`, JSON.stringify(his));
+                    await this.redisHelper.setValue(`account_security_verification_history_${req.user_id}`, JSON.stringify(his), 300);
                 }
             }
             if (history) {
