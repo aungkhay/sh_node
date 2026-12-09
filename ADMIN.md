@@ -988,6 +988,22 @@ const data = {
     nrc_number: '',
 }
 
+// [POST] Get payment method oss sign url
+const url = `${baseURL}/kyc/get-sign-url`;
+const data = {
+    user_id: 1,
+    filename: '',
+    content_type: ''
+}
+
+// [POST] Update payment method picture link
+const url = `${baseURL}/kyc/${methodId}/update-pic-link`;
+const data = {
+    user_id: 1,
+    file_url: '/uploads/...',
+    type: 'front' // front, hold, back
+}
+
 // [POST] Update bank status
 const url = `${baseURL}/payment-methods/${methodID}/update-bank-status`;
 const data = {

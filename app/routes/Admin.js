@@ -190,6 +190,8 @@ class AdminRoute extends express.Router {
         this.post('/users/:id/enable-2fa', FormValidator.enable_2fa(), middleware.isLoggedIn(), UserCtrl.VERIFY_2FA);
         // KYC
         this.get('/kyc-list', middleware.isLoggedIn('kyc-list'), UserCtrl.KYC_LIST);
+        this.post('/kyc/:id/get-sign-url', FormValidator.get_kyc_oss_sign(), middleware.isLoggedIn('kyc-update'), UserCtrl.UPLOAD_KYC_OSS_SIGN);
+        this.post('/kyc/:id/update-kyc-pic-link', FormValidator.update_kyc_pic_link(), middleware.isLoggedIn('kyc-update'), UserCtrl.UPDATE_KYC_PIC_LINK);
         this.post('/kyc/:id/update-kyc-status', FormValidator.update_kyc_status(), middleware.isLoggedIn('kyc-update'), UserCtrl.UPDATE_KYC_STATUS);
         this.post('/kyc/approved-multiple', FormValidator.approved_multiple_kyc(), middleware.isLoggedIn('kyc-multiple-approve'), UserCtrl.APPROVED_MULTIPLE_KYC);
         this.post('/kyc/denied-multiple', FormValidator.approved_multiple_kyc(), middleware.isLoggedIn('kyc-multiple-reject'), UserCtrl.DENIED_MULTIPLE_KYC);

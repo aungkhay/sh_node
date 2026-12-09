@@ -80,6 +80,25 @@ exports.get_oss_sign = () => {
     ]
 }
 
+exports.get_kyc_oss_sign = () => {
+    return [
+        check('user_id', { msg: '用户ID不能为空' }).not().isEmpty(),
+        check('filename', { msg: '文件名不能为空' }).not().isEmpty(),
+        check('content_type', { msg: '内容类型不能为空' }).not().isEmpty()
+    ]
+}
+
+exports.update_kyc_pic_link = () => {
+    return [
+        check('pic_link', { msg: '图片链接不能为空' }).not().isEmpty(),
+        check('user_id', { msg: '用户ID不能为空' }).not().isEmpty(),
+        check('type', { msg: '付款方式类型不能为空' }).not().isEmpty()
+            .bail()
+            .isIn(['front', 'hold', 'back'])
+            .withMessage('类型无效')
+    ]
+}
+
 exports.get_payment_method_oss_sign = () => {
     return [
         check('user_id', { msg: '用户ID不能为空' }).not().isEmpty(),

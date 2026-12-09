@@ -1109,6 +1109,56 @@ class Controller {
         }
     }
 
+    UPLOAD_KYC_OSS_SIGN = async (req, res) => {
+        try {
+            const err = validationResult(req);
+            const errors = this.commonHelper.validateForm(err);
+            if (!err.isEmpty()) {
+                return MyResponse(res, this.ResCode.VALIDATE_FAIL.code, false, this.ResCode.VALIDATE_FAIL.msg, {}, errors);
+            }
+            const { user_id, filename, content_type } = req.body;
+            const filePath = `/uploads/kyc/${user_id}/${filename}`;
+            const url = await this.OSS.SIGN_URL(filePath, content_type);
+            return MyResponse(res, this.ResCode.SUCCESS.code, true, '成功', { sign_url: url, file_url: filePath });
+        } catch (error) {
+            errLogger(`[UserKYC][UPLOAD_KYC_OSS_SIGN]: ${error.stack}`);
+            return MyResponse(res, this.ResCode.SERVER_ERROR.code, false, this.ResCode.SERVER_ERROR.msg, {}); 
+        }
+    }
+
+    UPDATE_KYC_PIC_LINK = async (req, res) => {
+        try {
+            const err = validationResult(req);
+            const errors = this.commonHelper.validateForm(err);
+            if (!err.isEmpty()) {
+                return MyResponse(res, this.ResCode.VALIDATE_FAIL.code, false, this.ResCode.VALIDATE_FAIL.msg, {}, errors);
+            }
+            const { pic_link, user_id, type } = req.body;
+            const id = req.params.id;
+            if (!['front', 'back', 'hold'].includes(type)) {
+                const typeError = { field: 'type', msg: 'KYC类型不正确' };
+                return MyResponse(res, this.ResCode.VALIDATE_FAIL.code, false, this.ResCode.VALIDATE_FAIL.msg, {}, [typeError]);
+            }
+
+            const userKyc = await UserKYC.findOne({
+                where: { id: id, user_id: user_id },
+                attributes: ['id']
+            });
+            if (!userKyc) {
+                return MyResponse(res, this.ResCode.NOT_FOUND.code, false, '未找到信息', {});
+            }
+
+            await userKyc.update({ [`nrc_${type}_pic`]: pic_link });
+
+            // Log
+            await this.adminLogger(req, 'UserKYC', 'update');
+            return MyResponse(res, this.ResCode.SUCCESS.code, true, '更新成功', {});
+        } catch (error) {
+            errLogger(`[UserKYC][UPDATE_KYC_PIC_LINK]: ${error.stack}`);
+            return MyResponse(res, this.ResCode.SERVER_ERROR.code, false, this.ResCode.SERVER_ERROR.msg, {});
+        }
+    }
+
     UPDATE_BANK = async (req, res) => {
         try {
             const err = validationResult(req);
