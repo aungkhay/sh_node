@@ -530,10 +530,20 @@ class Controller {
                 return MyResponse(res, this.ResCode.VALIDATE_FAIL.code, false, this.ResCode.VALIDATE_FAIL.msg, {}, errors);
             }
 
-            const { filename, content_type } = req.body;
+            const { filename, content_type, type } = req.body;
             const userId = req.user_id;
             const filePath = `/uploads/payment-method/${userId}/${filename}`;
             const url = await this.OSS.SIGN_URL(filePath, content_type);
+
+            if (type && ['bank_card_pic', 'ali_qr_code_pic', 'ali_home_page_screenshot'].includes(type)) {
+                const bankCardPic = await PaymentMethod.findOne({
+                    where: { user_id: userId },
+                    attributes: ['id']
+                });
+                if (bankCardPic) {
+                    await bankCardPic.update({ [type]: filePath });
+                }
+            }
             return MyResponse(res, this.ResCode.SUCCESS.code, true, '成功', { sign_url: url, file_url: filePath });
         } catch (error) {
             errLogger(`[PAYMENT_METHOD][GET_PAYMENT_METHOD_SIGN_URL]: ${error.stack}`);

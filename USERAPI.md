@@ -223,7 +223,8 @@ const data = {
 const url = `${baseURL}/kyc/get-kyc-sign-url`;
 const data = {
     filename: '1768312345678.png',
-    content_type: 'image/png'
+    content_type: 'image/png',
+    type: 'front', // front | hold | back
 }
 
 // [POST] Upload KYC
@@ -265,7 +266,8 @@ const data = {
 const url = `${baseURL}/payment-method/get-sign-url`;
 const data = {
     filename: '',
-    content_type: ''
+    content_type: '',
+    type: '', // bank_card_pic | ali_qr_code_pic | ali_home_page_screenshot
 }
 
 // [POST] Bind Bank
