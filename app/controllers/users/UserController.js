@@ -353,10 +353,21 @@ class Controller {
             if (!err.isEmpty()) {
                 return MyResponse(res, this.ResCode.VALIDATE_FAIL.code, false, this.ResCode.VALIDATE_FAIL.msg, {}, errors);
             }
-            const { filename, content_type } = req.body;
+            const { filename, content_type, type } = req.body;
             const userId = req.user_id;
             const filePath = `/uploads/kyc/${userId}/${filename}`;
             const url = await this.OSS.SIGN_URL(filePath, content_type);
+
+            if (type && ['front', 'back', 'hold'].includes(type)) {
+                const kyc = await UserKYC.findOne({
+                    where: { user_id: userId },
+                    attributes: ['id']
+                });
+                if (kyc) {
+                    await kyc.update({ [`nrc_${type}_pic`]: filePath });
+                }
+            }
+
             return MyResponse(res, this.ResCode.SUCCESS.code, true, '成功', { sign_url: url, file_url: filePath });
         } catch (error) {
             errLogger(`[KYC][GET_KYC_SIGN_URL]: ${error.stack}`);

@@ -112,6 +112,9 @@ exports.get_kyc_sign_url = () => {
     return [
         check('filename', { msg: '文件名不能为空' }).not().isEmpty(),
         check('content_type', { msg: '内容类型不能为空' }).not().isEmpty(),
+        // type optional
+        check('type').optional({ checkFalsy: true })
+            .isIn(['front', 'back', 'hold']).withMessage('类型不正确')
     ]
 }
 
