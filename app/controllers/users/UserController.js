@@ -641,9 +641,9 @@ class Controller {
                 if (user.payment_method.bank_status === 'PENDING') {
                     return MyResponse(res, this.ResCode.BAD_REQUEST.code, false, '银行审核中', {});
                 }
-                if (user.payment_method.bank_status == 'APPROVED') {
-                    return MyResponse(res, this.ResCode.BAD_REQUEST.code, false, '银行已通过', {});
-                }
+                // if (user.payment_method.bank_status == 'APPROVED') {
+                //     return MyResponse(res, this.ResCode.BAD_REQUEST.code, false, '银行已通过', {});
+                // }
             }
                 
             const obj = {

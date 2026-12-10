@@ -988,7 +988,7 @@ const data = {
     nrc_number: '',
 }
 
-// [POST] Get payment method oss sign url
+// [POST] Get KYC oss sign url
 const url = `${baseURL}/kyc/get-sign-url`;
 const data = {
     user_id: 1,
@@ -996,7 +996,7 @@ const data = {
     content_type: ''
 }
 
-// [POST] Update payment method picture link
+// [POST] Update KYC picture link
 const url = `${baseURL}/kyc/${methodId}/update-pic-link`;
 const data = {
     user_id: 1,
