@@ -694,9 +694,9 @@ class Controller {
                 if (user.payment_method.alipay_status === 'PENDING') {
                     return MyResponse(res, this.ResCode.BAD_REQUEST.code, false, '支付宝审核中', {});
                 }
-                if (user.payment_method.alipay_status == 'APPROVED') {
-                    return MyResponse(res, this.ResCode.BAD_REQUEST.code, false, '支付宝已通过', {});
-                }
+                // if (user.payment_method.alipay_status == 'APPROVED') {
+                //     return MyResponse(res, this.ResCode.BAD_REQUEST.code, false, '支付宝已通过', {});
+                // }
             }
             const obj = {
                 ali_account_name: ali_account_name,
@@ -743,9 +743,9 @@ class Controller {
                 if (user.payment_method.fenxiang_status === 'PENDING') {
                     return MyResponse(res, this.ResCode.BAD_REQUEST.code, false, '分享生活审核中', {});
                 }
-                if (user.payment_method.fenxiang_status == 'APPROVED') {
-                    return MyResponse(res, this.ResCode.BAD_REQUEST.code, false, '分享生活已通过', {});
-                }
+                // if (user.payment_method.fenxiang_status == 'APPROVED') {
+                //     return MyResponse(res, this.ResCode.BAD_REQUEST.code, false, '分享生活已通过', {});
+                // }
             }
             const obj = {
                 fenxiang_account_name: fenxiang_account_name,
