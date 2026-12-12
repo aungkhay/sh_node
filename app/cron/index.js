@@ -7171,7 +7171,7 @@ class CronJob {
                     await CashFlow.bulkCreate(cashflows, { transaction: t });
                     await user.update({ balance: afterBalance }, { transaction: t });
 
-                    const is_finished = history.total_paid_count - alreadyPaidCount <= 0;
+                    const is_finished = history.total_paid_count * 10 === 100;
                     await history.update({ 
                         is_returned_contribute_amount: true, 
                         is_finished: is_finished,
@@ -7243,12 +7243,15 @@ class CronJob {
                             flow_status: 'OUT',
                             description: `缴纳 ${paidPerTime} 元 |【订单：${history.id}】| ${history.package.product_name}`
                         },
-                        order: [['created_at', 'DESC']],
+                        order: [['id', 'DESC']],
                         transaction: t
                     });
                     if (latestCashFlow) {
                         await latestCashFlow.destroy({ transaction: t });
                         await user.increment('reserve_fund', { by: paidPerTime, transaction: t });
+                        await history.update({ description: `退回缴纳费：${paidPerTime}` }, { transaction: t });
+
+                        errLogger(`[CHECK_STRATEGY_CONTRIBUTION_PACKAGE_HISTORY_OVER_PAID]: Deleted latest cash flow for history ${history.id}`);
                         await t.commit();
                     } else {
                         await t.rollback();
@@ -7262,6 +7265,66 @@ class CronJob {
                 errLogger(`[CHECK_STRATEGY_CONTRIBUTION_PACKAGE_HISTORY_OVER_PAID]: ${error.stack}`);
                 await t.rollback();
             }
+        }
+    }
+
+    // NOT CRON
+    FIX_STRATEGY_CONTRIBUTION_PACKAGE_HISTORY_PAID_COUNT = async () => {
+        try {
+            const histories = await db.query(`
+                SELECT h.*, p.product_name
+                FROM strategy_contribution_package_history h
+                JOIN strategy_contribution_packages p ON h.package_id = p.id
+                WHERE h.is_finished = 0
+                AND h.total_paid_amount != h.total_paid_count * h.payment_per_period
+            `, { type: db.QueryTypes.SELECT });
+            
+            for (const history of histories) {
+                const count = await CashFlow.count({
+                    where: {
+                        model: 'StrategyContributionPackageHistory',
+                        type: '上合发展战略贡献',
+                        user_id: history.user_id,
+                        amount: Number(history.payment_per_period),
+                        flow_status: 'OUT',
+                        description: `缴纳 ${Number(history.payment_per_period)} 元 |【订单：${history.id}】| ${history.product_name}`
+                    }
+                });
+                const sumAmount = await CashFlow.sum('amount', {
+                    where: {
+                        model: 'StrategyContributionPackageHistory',
+                        type: '上合发展战略贡献',
+                        user_id: history.user_id,
+                        flow_status: 'OUT',
+                        description: {
+                            [Op.like]: `%【订单：${history.id}】| ${history.product_name}%`
+                        }
+                    }
+                }) || 0;
+                if (Number(sumAmount) + Number(history.payment_per_period) === Number(history.total_paid_amount)) {
+                    console.log(`History ${history.id} is already fully paid.`);
+                    await db.query(`
+                        UPDATE strategy_contribution_package_history
+                        SET total_paid_count = 10
+                        WHERE id = ?
+                    `, {
+                        replacements: [history.id]
+                    });
+                    continue;
+                }
+                // include buy product payment
+                // await db.query(`
+                //     UPDATE strategy_contribution_package_history
+                //     SET total_paid_count = ?, total_paid_amount = ?
+                //     WHERE id = ?
+                // `, {
+                //     replacements: [count + 1, (count + 1) * Number(history.payment_per_period), history.id]
+                // });
+
+                // console.log(`Updated history ${history.id}: total_paid_count = ${count + 1}, total_paid_amount = ${(count + 1) * Number(history.payment_per_period)}`);
+            }
+        } catch (error) {
+            errLogger(`[FIX_STRATEGY_CONTRIBUTION_PACKAGE_HISTORY_PAID_COUNT]: ${error.stack}`);
         }
     }
 

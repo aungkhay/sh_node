@@ -17961,7 +17961,7 @@ class Controller {
                 await history.update({
                     total_paid_count: totalPaidCount > 10 ? 10: totalPaidCount,
                     total_paid_amount: paidAmount > Number(history.price) ? Number(history.price) : paidAmount,
-                    next_payment_date: isFinished ? new Date() : nextPaymentDate,
+                    next_payment_date: nextPaymentDate,
                     is_finished: isFinished
                 }, { transaction: t });
 
