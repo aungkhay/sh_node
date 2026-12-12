@@ -7102,7 +7102,7 @@ class CronJob {
             errLogger(`[RETURN_STRATEGY_CONTRIBUTION_PACKAGE_EARN]: ${error.stack}`);
         }
     }
-    
+
     // NOT CRON
     RETURN_STRATEGY_CONTRIBUTION_PACKAGE_EARN__ = async () => {
         try {

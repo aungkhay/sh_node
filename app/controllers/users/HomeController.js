@@ -17959,8 +17959,8 @@ class Controller {
 
                 const isFinished = paidAmount >= Number(history.price); 
                 await history.update({
-                    total_paid_count: totalPaidCount,
-                    total_paid_amount: paidAmount,
+                    total_paid_count: totalPaidCount > history.period ? history.period : totalPaidCount,
+                    total_paid_amount: paidAmount > Number(history.price) ? Number(history.price) : paidAmount,
                     next_payment_date: isFinished ? new Date() : nextPaymentDate,
                     is_finished: isFinished
                 }, { transaction: t });
