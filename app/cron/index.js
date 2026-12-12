@@ -1,5 +1,5 @@
 const cron = require('node-cron');
-const { AuthorizeLetterHistory, User, Rank, UserKYC, db, Allowance, Config, Transfer, Interest, GoldPrice, RewardType, RewardRecord, GoldInterest, TempMasonicFundHistory, MasonicFundHistory, MasonicFund, UserSpringFestivalCheckInLog, UserSpringFestivalCheckIn, SpringWhiteList, Deposit, GoldPackageHistory, UserRankPoint, Withdraw, GoldPackageReturn, GoldPackageBonuses, GoldCouponTemp, AdminLog, BalanceTransfer, MasonicPackageBonuses, FederalReserveGoldPackageHistory, FederalReserveGoldPackageEarn, PolicyPackageHistory, PolicyPackageEarn, CashFlow, PolicyPackage, UserLog, PaymentMethod, WithdrawMerchant, WithdrawMerchantChannel, ShanghaiCooperationHistory, ShanghaiCooperationEarn, Meeting, AttendedMeeting, GoldAppreciationPackageHistory, GoldAppreciationPackageEarn, GoldAppreciationPackageBonuses, ShanghaiCooperationBonuses, PolicyPackageBonuses, FederalReserveGoldPackage, ShanghaiCooperation, GoldAppreciationPackage, PersonalReservePackageHistory, PersonalReservePackageEarn, AssetEarnHistory, AssetDistributionPackageHistory, AssetDistributionPackageEarn, AssetEarnPackageHistory, AssetEarnPackageEarn, AssetDailyReleasePackageHistory, AssetDailyReleasePackageEarn, AssetDistributionGroupHistory, SCOInterbankPackageHistory, ApprovalFundPackage, ApprovalFundPackageHistory, AllocationAuthPackageHistory, SharingPlanPackageHistory, SharingPlanPackage, SharingPlanPackageEarn, NewChapterPackageHistory, NewChapterPackage, NewChapterPackageEarn, SharedHomePackageHistory, SharedHomePackage, SharedHomePackageEarn, ConnectivityThemePackageHistory, ConnectivityThemePackage, ConnectivityThemePackageEarn, StrategyContributionPackageHistory, StrategyContributionPackageEarn, EconomicTradePackageEarn, EconomicTradePackageHistory, PovertyReductionPackageHistory, PovertyReductionPackage, PovertyReductionPackageEarn, AccountSecurityVerificationHistory, AccountSecurityVerificationPaidHistory } = require('../models');
+const { AuthorizeLetterHistory, User, Rank, UserKYC, db, Allowance, Config, Transfer, Interest, GoldPrice, RewardType, RewardRecord, GoldInterest, TempMasonicFundHistory, MasonicFundHistory, MasonicFund, UserSpringFestivalCheckInLog, UserSpringFestivalCheckIn, SpringWhiteList, Deposit, GoldPackageHistory, UserRankPoint, Withdraw, GoldPackageReturn, GoldPackageBonuses, GoldCouponTemp, AdminLog, BalanceTransfer, MasonicPackageBonuses, FederalReserveGoldPackageHistory, FederalReserveGoldPackageEarn, PolicyPackageHistory, PolicyPackageEarn, CashFlow, PolicyPackage, UserLog, PaymentMethod, WithdrawMerchant, WithdrawMerchantChannel, ShanghaiCooperationHistory, ShanghaiCooperationEarn, Meeting, AttendedMeeting, GoldAppreciationPackageHistory, GoldAppreciationPackageEarn, GoldAppreciationPackageBonuses, ShanghaiCooperationBonuses, PolicyPackageBonuses, FederalReserveGoldPackage, ShanghaiCooperation, GoldAppreciationPackage, PersonalReservePackageHistory, PersonalReservePackageEarn, AssetEarnHistory, AssetDistributionPackageHistory, AssetDistributionPackageEarn, AssetEarnPackageHistory, AssetEarnPackageEarn, AssetDailyReleasePackageHistory, AssetDailyReleasePackageEarn, AssetDistributionGroupHistory, SCOInterbankPackageHistory, ApprovalFundPackage, ApprovalFundPackageHistory, AllocationAuthPackageHistory, SharingPlanPackageHistory, SharingPlanPackage, SharingPlanPackageEarn, NewChapterPackageHistory, NewChapterPackage, NewChapterPackageEarn, SharedHomePackageHistory, SharedHomePackage, SharedHomePackageEarn, ConnectivityThemePackageHistory, ConnectivityThemePackage, ConnectivityThemePackageEarn, StrategyContributionPackageHistory, StrategyContributionPackageEarn, EconomicTradePackageEarn, EconomicTradePackageHistory, PovertyReductionPackageHistory, PovertyReductionPackage, PovertyReductionPackageEarn, AccountSecurityVerificationHistory, AccountSecurityVerificationPaidHistory, StrategyContributionPackage } = require('../models');
 const { Op, fn, col, literal, or, where, QueryTypes  } = require('sequelize');
 const { commonLogger, errLogger, moneyTrackLogger } = require('../helpers/Logger');
 const Decimal = require('decimal.js');
@@ -7188,6 +7188,80 @@ class CronJob {
             }
         } catch (error) {
             errLogger(`[RETURN_STRATEGY_CONTRIBUTION_PACKAGE_EARN]: ${error.stack}`);
+        }
+    }
+
+    // NOT CRON
+    CHECK_STRATEGY_CONTRIBUTION_PACKAGE_HISTORY_OVER_PAID = async () => {
+        const histories = await StrategyContributionPackageHistory.findAll({
+            include: {
+                model: StrategyContributionPackage,
+                as: 'package',
+                attributes: ['id', 'product_name']
+            },
+            where: {
+                is_finished: true,
+                payment_type: 1,
+                remark: {
+                    [Op.ne]: null
+                }
+            }
+        });
+
+        for (const history of histories) {
+            const t = await db.transaction();
+            try {
+                const user = await User.findByPk(history.user_id, { attributes: ['id', 'relation', 'reserve_fund'], transaction: t, lock: t.LOCK.UPDATE });
+                if (!user) {
+                    await t.rollback();
+                    continue;
+                }
+
+                const totalPaidAmount = Number(history.total_paid_amount || 0);
+                const paidPerTime = Number(history.payment_per_period || 0); // paid when buy product
+
+                const sumAmount = await CashFlow.sum('amount', {
+                    where: {
+                        user_id: user.id,
+                        model: 'StrategyContributionPackageHistory',
+                        type: '上合发展战略贡献',
+                        amount: paidPerTime,
+                        flow_status: 'OUT',
+                        description: `缴纳 ${paidPerTime} 元 |【订单：${history.id}】| ${history.package.product_name}`
+                    },
+                    transaction: t
+                }) || 0;
+
+                if (Number(sumAmount) >= totalPaidAmount) {
+                    // delete the latest cash flow for this history
+                    const latestCashFlow = await CashFlow.findOne({
+                        where: {
+                            user_id: user.id,
+                            model: 'StrategyContributionPackageHistory',
+                            type: '上合发展战略贡献',
+                            amount: paidPerTime,
+                            flow_status: 'OUT',
+                            description: `缴纳 ${paidPerTime} 元 |【订单：${history.id}】| ${history.package.product_name}`
+                        },
+                        order: [['created_at', 'DESC']],
+                        transaction: t
+                    });
+                    if (latestCashFlow) {
+                        await latestCashFlow.destroy({ transaction: t });
+                        await user.increment('reserve_fund', { by: paidPerTime, transaction: t });
+                        await t.commit();
+                    } else {
+                        await t.rollback();
+                        continue;
+                    }
+                } else {
+                    await t.rollback();
+                    continue;
+                }
+            } catch (error) {
+                errLogger(`[CHECK_STRATEGY_CONTRIBUTION_PACKAGE_HISTORY_OVER_PAID]: ${error.stack}`);
+                await t.rollback();
+            }
         }
     }
 

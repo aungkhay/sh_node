@@ -17957,7 +17957,7 @@ class Controller {
                     description: `缴纳 ${payment_amount} 元 |【订单：${historyId}】| ${history.package ? history.package.product_name : ''}`,
                 }, { transaction: t });
 
-                const isFinished = paidAmount >= Number(history.price); 
+                const isFinished = totalPaidCount >= 10 || paidAmount >= Number(history.price); 
                 await history.update({
                     total_paid_count: totalPaidCount > 10 ? 10: totalPaidCount,
                     total_paid_amount: paidAmount > Number(history.price) ? Number(history.price) : paidAmount,
