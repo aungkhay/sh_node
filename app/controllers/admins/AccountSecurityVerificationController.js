@@ -189,9 +189,6 @@ class Controller {
                 if (params.verify_status === 1 && item.verify_status === 1) {
                     delete params.verify_status;
                 }
-                await item.update({
-                    ... params
-                }, { transaction: t });
 
                 if (req.body.verify_status === 1 && item.verify_status === 0) {
                     await this.redisHelper.deleteKey(`account_security_verification_history_${item.user_id}`);
@@ -227,6 +224,10 @@ class Controller {
 
                     await user.increment({ balance: amount }, { transaction: t });
                 }
+
+                await item.update({
+                    ... params
+                }, { transaction: t });
 
                 // Log
                 await this.adminLogger(req, 'AccountSecurityVerificationHistory', 'update');

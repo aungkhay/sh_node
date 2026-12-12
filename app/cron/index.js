@@ -7007,6 +7007,7 @@ class CronJob {
         }
     }
 
+    // NOT CRON
     RETURN_STRATEGY_CONTRIBUTION_PACKAGE_EARN_ = async () => {
         try {
             const histories = await StrategyContributionPackageHistory.findAll({
@@ -7087,6 +7088,94 @@ class CronJob {
                     await history.update({ 
                         is_returned_contribute_amount: true, 
                         remark: `发放战略贡献金 - ${history.total_paid_count * 10}%` 
+                    }, { transaction: t });
+
+                    await t.commit();
+
+                    commonLogger(`Processed user ${user.id} with contribute amount ${actualContributeAmount} and price ${history.price}`);
+                } catch (error) {
+                    errLogger(`[RETURN_STRATEGY_CONTRIBUTION_PACKAGE_EARN]: ${error.stack}`);
+                    await t.rollback();
+                }
+            }
+        } catch (error) {
+            errLogger(`[RETURN_STRATEGY_CONTRIBUTION_PACKAGE_EARN]: ${error.stack}`);
+        }
+    }
+    
+    // NOT CRON
+    RETURN_STRATEGY_CONTRIBUTION_PACKAGE_EARN__ = async () => {
+        try {
+            const histories = await StrategyContributionPackageHistory.findAll({
+                where: {
+                    payment_type: 1, // 分期付款
+                    is_returned_contribute_amount: 1,
+                    remark: {
+                        [Op.ne]: null
+                    }
+                },
+                attributes: ['id', 'user_id', 'package_id', 'contribute_amount', 'total_paid_count', 'price', 'remark', 'createdAt'],
+                order: [['user_id', 'ASC']]
+            });
+
+            for (const history of histories) {
+                const t = await db.transaction();
+                try {
+                    const user = await User.findByPk(history.user_id, { attributes: ['id', 'relation', 'balance'], transaction: t, lock: t.LOCK.UPDATE });
+                    if (!user) {
+                        await t.rollback();
+                        continue;
+                    }
+
+                    // eg. remark is "发放战略贡献金 - 80%"
+                    const alreadyPaidPercentage = Number(history.remark.split('-')[1].replace('%', '').trim());
+                    if (alreadyPaidPercentage === history.total_paid_count * 10) {
+                        await t.rollback();
+                        continue;
+                    }
+                    const alreadyPaidCount = alreadyPaidPercentage / 10;
+
+                    let beforeBalance = Number(user.balance); 
+                    // if total_paid_count is 3, it means already paid 30%
+                    // so pay 30% of contribute_amount accordingly
+                    let actualContributeAmount = Number(history.contribute_amount) * (Number(history.total_paid_count) - alreadyPaidCount) / 10;
+                    let afterBalance = Number(user.balance) + actualContributeAmount;
+
+                    const cashflows = [
+                        {
+                            user_id: user.id,
+                            relation: user.relation,
+                            wallet_type: 2, // 余额
+                            model: 'StrategyContributionPackageHistory',
+                            type: '上合发展战略贡献',
+                            amount: actualContributeAmount,
+                            before_amount: beforeBalance,
+                            after_amount: afterBalance,
+                            flow_status: 'IN',
+                            description: `发放战略贡献金 - ${(history.total_paid_count - alreadyPaidCount) * 10}%`,
+                        }
+                    ];
+                    
+                    const earns = [
+                        {
+                            relation: user.relation,
+                            user_id: user.id,
+                            package_id: history.package_id,
+                            package_history_id: history.id,
+                            amount: actualContributeAmount,
+                            type: 2 // 发放战略贡献金
+                        }
+                    ];
+
+                    await StrategyContributionPackageEarn.bulkCreate(earns, { transaction: t });
+                    await CashFlow.bulkCreate(cashflows, { transaction: t });
+                    await user.update({ balance: afterBalance }, { transaction: t });
+
+                    const is_finished = history.total_paid_count - alreadyPaidCount <= 0;
+                    await history.update({ 
+                        is_returned_contribute_amount: true, 
+                        is_finished: is_finished,
+                        remark: `发放战略贡献金 - ${history.total_paid_count * 10}%`
                     }, { transaction: t });
 
                     await t.commit();
