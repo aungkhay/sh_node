@@ -17934,7 +17934,7 @@ class Controller {
 
             let payment_amount = Number(history.payment_per_period);
             const user = await User.findByPk(userId, { attributes: ['id', 'relation', 'reserve_fund'] });
-            if (Number(user.reserve_fund) < payment_amount) {
+            if (payment_amount <= 0 || Number(user.reserve_fund) == 0 || Number(user.reserve_fund) < payment_amount) {
                 return MyResponse(res, this.ResCode.BAD_REQUEST.code, false, '储备金不足', {});
             }
 
@@ -18163,7 +18163,7 @@ class Controller {
 
             let payment_amount = Number(history.price) - Number(history.total_paid_amount);
             const user = await User.findByPk(userId, { attributes: ['id', 'relation', 'reserve_fund'] });
-            if (Number(user.reserve_fund) < payment_amount) {
+            if (payment_amount <= 0 ||Number(user.reserve_fund) == 0 || Number(user.reserve_fund) < payment_amount) {
                 return MyResponse(res, this.ResCode.BAD_REQUEST.code, false, '储备金不足', {});
             }
 

@@ -7141,6 +7141,11 @@ class CronJob {
                     let actualContributeAmount = Number(history.contribute_amount) * (Number(history.total_paid_count) - alreadyPaidCount) / 10;
                     let afterBalance = Number(user.balance) + actualContributeAmount;
 
+                    if (actualContributeAmount <= 0) {
+                        await t.rollback();
+                        continue;
+                    }
+
                     const cashflows = [
                         {
                             user_id: user.id,
