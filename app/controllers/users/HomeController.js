@@ -20273,9 +20273,17 @@ class Controller {
                 }
             });
 
+            const disburmentAmount = await ExecutionDisburmentPackageHistory.sum('disburment_amount', {
+                where: {
+                    user_id: userId,
+                    is_finished: false
+                }
+            }) || 0;
+
             const data = {
                 description: package_description,
                 period: package_period,
+                disburment_amount: disburmentAmount,
                 apply_fee: package_apply_fee,
                 verified_history: verifiedHistory
             }
