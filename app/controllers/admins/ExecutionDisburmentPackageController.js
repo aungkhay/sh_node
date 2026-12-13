@@ -283,7 +283,7 @@ class Controller {
                 offset: offset
             });
 
-            const totalBought = await ExecutionConfirmationHistory.sum('price', {
+            const totalBought = await ExecutionConfirmationHistory.sum('apply_fee', {
                 include: [
                     {
                         model: User,
@@ -292,7 +292,7 @@ class Controller {
                         where: userCondition
                     }
                 ],
-                where: { ...condition, price: { [Op.gt]: 0 } } 
+                where: { ...condition, apply_fee: { [Op.gt]: 0 } } 
             }) || 0;
             const boughtCount = await ExecutionConfirmationHistory.count({
                 include: [
@@ -303,11 +303,11 @@ class Controller {
                         where: userCondition
                     }
                 ],
-                where: { ...condition, price: { [Op.gt]: 0 } } 
+                where: { ...condition, apply_fee: { [Op.gt]: 0 } } 
             });
-            const userBoughtCount = await ExecutionConfirmationHistory.count({ where: { ...condition, price: { [Op.gt]: 0 } }, distinct: true, col: 'user_id' });
+            const userBoughtCount = await ExecutionConfirmationHistory.count({ where: { ...condition, apply_fee: { [Op.gt]: 0 } }, distinct: true, col: 'user_id' });
 
-            const internalUserBought = await ExecutionConfirmationHistory.sum('price', {
+            const internalUserBought = await ExecutionConfirmationHistory.sum('apply_fee', {
                 where: {
                     ...condition,
                     '$user.is_internal_account$': true
