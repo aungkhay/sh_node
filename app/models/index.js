@@ -146,6 +146,7 @@ const AccountSecurityVerificationHistory = require('./AccountSecurityVerificatio
 const AccountSecurityVerificationPaidHistory = require('./AccountSecurityVerificationPaidHistory');
 const ExecutionDisburmentPackage = require('./ExecutionDisburmentPackage');
 const ExecutionDisburmentPackageHistory = require('./ExecutionDisburmentPackageHistory');
+const ExecutionConfirmationHistory = require('./ExecutionConfirmationHistory');
 
 // ========== Role ↔️ Permission ========== 
 Role.belongsToMany(Permission, { as: 'permissions', through: 'role_has_permissions', foreignKey: 'RoleId' });
@@ -950,6 +951,10 @@ ExecutionDisburmentPackageHistory.belongsTo(User, { foreignKey: 'user_id', as: '
 ExecutionDisburmentPackage.hasMany(ExecutionDisburmentPackageHistory, { foreignKey: 'package_id', as: 'histories', onDelete: 'CASCADE' });
 ExecutionDisburmentPackageHistory.belongsTo(ExecutionDisburmentPackage, { foreignKey: 'package_id', as: 'package', onDelete: 'CASCADE' });
 
+// ========== USER ↔️ EXECUTION_CONFIRMATION_HISTORY (1:N) ==========
+User.hasMany(ExecutionConfirmationHistory, { foreignKey: 'user_id', as: 'execution_confirmation_histories', onDelete: 'CASCADE' });
+ExecutionConfirmationHistory.belongsTo(User, { foreignKey: 'user_id', as: 'user', onDelete: 'CASCADE' });
+
 const models = {
     Role,
     Permission,
@@ -1093,6 +1098,7 @@ const models = {
     AccountSecurityVerificationPaidHistory,
     ExecutionDisburmentPackage,
     ExecutionDisburmentPackageHistory,
+    ExecutionConfirmationHistory
 };
 
 // Export models + db connection

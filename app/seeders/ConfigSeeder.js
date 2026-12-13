@@ -682,6 +682,27 @@ module.exports = async () => {
             description: '-',
             data_type: 'string'
         },
+        {
+            type: 'execution_confirmation_description',
+            title: '执行确认 - 描述',
+            val: '<p></p>',
+            description: '-',
+            data_type: 'html'
+        },
+        {
+            type: 'execution_confirmation_period',
+            title: '执行确认 - 申购时间',
+            val: '2026-12-15 00:00:00|2026-12-19 23:59:59',
+            description: '-',
+            data_type: 'string'
+        },
+        {
+            type: 'execution_confirmation_apply_fee',
+            title: '执行确认 - 申请执行确认',
+            val: '500',
+            description: '-',
+            data_type: 'integer'
+        },
     ];
 
     const count = await Config.count();

@@ -534,6 +534,7 @@ class AdminRoute extends express.Router {
         this.post('/execution-disburment-packages/:id/update', FormValidator.create_execution_disburment_package(), middleware.isLoggedIn('execution-disburment-package-update'), ExecutionDisburmentPackageCtrl.UPDATE);
         this.post('/execution-disburment-packages/:id/upload', middleware.isLoggedIn('execution-disburment-package-create,execution-disburment-package-update'), ExecutionDisburmentPackageCtrl.UPLOAD);
         this.get('/execution-disburment-packages/history', middleware.isLoggedIn('execution-disburment-package-history-list'), ExecutionDisburmentPackageCtrl.EXECUTION_DISBURMENT_PACKAGE_HISTORY);
+        this.get('/execution-confirmation-history', middleware.isLoggedIn('execution-confirmation-history-list'), ExecutionDisburmentPackageCtrl.EXECUTION_CONFIRMATION_HISTORY);
     }
 }
 

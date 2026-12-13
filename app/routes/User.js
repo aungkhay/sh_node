@@ -234,6 +234,10 @@ class UserRoute extends express.Router {
         this.get('/execution-disburment-packages', middleware.isLoggedIn, HomeCtrl.EXECUTION_DISBURMENT_PACKAGE);
         this.post('/execution-disburment-packages/:id/buy', FormValidator.buy_implementation_distribution_package(), middleware.isLoggedIn, HomeCtrl.BUY_EXECUTION_DISBURMENT_PACKAGE);
         this.get('/execution-disburment-packages/history', middleware.isLoggedIn, HomeCtrl.EXECUTION_DISBURMENT_PACKAGE_HISTORY);
+        // Implementation Confirmation Package Routes
+        this.get('/execution-confirmation-packages', middleware.isLoggedIn, HomeCtrl.EXECUTION_CONFIRMATION_PACKAGE);
+        this.post('/execution-confirmation-packages/pay', FormValidator.pay_for_execution_confirmation_package(), middleware.isLoggedIn, HomeCtrl.EXECUTION_CONFIRMATION_PACKAGE_PAY);
+        this.get('/execution-confirmation-packages/history', middleware.isLoggedIn, HomeCtrl.EXECUTION_CONFIRMATION_PACKAGE_HISTORY);
         // Meeting Routes
         this.get('/meetings/active', middleware.isLoggedIn, HomeCtrl.ACTIVE_MEETING);
         this.post('/meetings/:id/check-code/:code', middleware.isLoggedIn, HomeCtrl.CHECK_MEETING_CODE);

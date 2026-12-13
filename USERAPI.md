@@ -1348,3 +1348,18 @@ const data = {
 // [GET] Package History
 const url = `${baseURL}/execution-disburment-packages/history`;
 ```
+
+### 执行确认
+```js
+// [GET] Packages
+const url = `${baseURL}/execution-confirmation-packages`;
+
+// [POST] Pay
+const url = `${baseURL}/execution-confirmation-packages/pay`;
+const data = {
+    payment_password: ''
+}
+
+// [GET] History
+const url = `${baseURL}/execution-confirmation-packages/history`;
+```

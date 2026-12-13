@@ -2998,4 +2998,14 @@ const params = {
     endTime: '',
     is_internal_account: 0,
 }
+
+// [GET] Confirmation History
+const url = `${baseURL}/execution-confirmation-history`;
+const params = {
+    phone: '',
+    packageId: '',
+    startTime: '',
+    endTime: '',
+    is_internal_account: 0,
+}
 ```
