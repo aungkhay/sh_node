@@ -17871,7 +17871,10 @@ class Controller {
                     next_payment_date: {
                         [Op.lte]: today + ' 23:59:59'
                     },
-                    payment_type: 1
+                    payment_type: 1,
+                    total_paid_amount: {
+                        [Op.lt]: col('StrategyContributionPackageHistory.price')
+                    }
                 }
             });
             let showDialog = false;
