@@ -20330,12 +20330,12 @@ class Controller {
                 return MyResponse(res, this.ResCode.VALIDATE_FAIL.code, false, this.ResCode.VALIDATE_FAIL.msg, {}, errors);
             }
 
-            let openPeriod = await this.redisHelper.getValue('execution_disburment_period');
+            let openPeriod = await this.redisHelper.getValue('execution_confirmation_period');
             if (!openPeriod) {
-                const conf = await Config.findOne({ where: { type: 'execution_disburment_period' } });
+                const conf = await Config.findOne({ where: { type: 'execution_confirmation_period' } });
                 if (conf) {
                     openPeriod = conf.val;
-                    await this.redisHelper.setValue('execution_disburment_period', openPeriod);
+                    await this.redisHelper.setValue('execution_confirmation_period', openPeriod);
                 }
             }
             if (openPeriod) {
