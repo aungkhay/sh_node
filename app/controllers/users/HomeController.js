@@ -20413,7 +20413,7 @@ class Controller {
                         user_id: userId,
                         is_finished: false
                     },
-                    attributes: ['id', 'disbursement_amount']
+                    attributes: ['id', 'disburment_amount']
                 }, { transaction: t });
                 if (ExecutionDisburmentHistory.length === 0) {
                     throw new Error('没有未完成的执行发放记录');
@@ -20446,12 +20446,12 @@ class Controller {
                 let totalDisburmentAmount = 0;
                 let disburmentIds = [];
                 for (const disburment of ExecutionDisburmentHistory) {
-                    totalDisburmentAmount += Number(disburment.disbursement_amount);
+                    totalDisburmentAmount += Number(disburment.disburment_amount);
                     disburmentIds.push(disburment.id);
                     await disburment.update({ is_finished: true, remark: `执行确认记录 ID: ${confirm.id}` }, { transaction: t });
                 }
                 await confirm.update({
-                    disbursement_amount: totalDisburmentAmount,
+                    disburment_amount: totalDisburmentAmount,
                     remark: `执行发放记录 ID: ${JSON.stringify(disburmentIds)}`
                 }, { transaction: t });
 
