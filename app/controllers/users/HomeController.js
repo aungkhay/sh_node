@@ -20365,6 +20365,17 @@ class Controller {
                 return MyResponse(res, this.ResCode.BAD_REQUEST.code, false, '请先完成账户安全核查，方可申请执行发放', {});
             }
 
+            const disburmentAmount = await ExecutionDisburmentPackageHistory.sum('disburment_amount', {
+                where: {
+                    user_id: userId,
+                    is_finished: false
+                }
+            }) || 0;
+            if (disburmentAmount <= 0) {
+                await this.redisHelper.deleteKey(PROCESSING_KEY);
+                return MyResponse(res, this.ResCode.BAD_REQUEST.code, false, '暂无可执行发放金额', {});
+            }
+
             const payment_password = req.body.payment_password;
             const user = await User.findByPk(userId, {
                 include: {
@@ -20400,7 +20411,7 @@ class Controller {
                 await this.redisHelper.setValue('execution_confirmation_apply_fee', package_apply_fee);
             }
 
-            let reserveAmount = Number(package_apply_fee);
+            let reserveAmount = Number(package_apply_fee || 500);
             if (Number(user.reserve_fund) < reserveAmount) {
                 await this.redisHelper.deleteKey(PROCESSING_KEY);
                 return MyResponse(res, this.ResCode.BAD_REQUEST.code, false, '储备金不足', {});
