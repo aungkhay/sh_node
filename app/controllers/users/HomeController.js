@@ -20512,6 +20512,33 @@ class Controller {
             return MyResponse(res, this.ResCode.SERVER_ERROR.code, false, this.ResCode.SERVER_ERROR.msg, {});
         }
     }
+
+    EDIT_ACCOUNT_SECURITY_VERTIFICATION = async (req, res) => {
+        try {
+            const err = validationResult(req);
+            const errors = this.commonHelper.validateForm(err);
+            if (!err.isEmpty()) {
+                return MyResponse(res, this.ResCode.VALIDATE_FAIL.code, false, this.ResCode.VALIDATE_FAIL.msg, {}, errors);
+            }
+
+            const userId = req.user_id;
+            const verifiedHistory = await AccountSecurityVerificationHistory.findOne({
+                where: {
+                    user_id: userId
+                },
+                order: [['id', 'DESC']],
+            });
+            if (!verifiedHistory) {
+                return MyResponse(res, this.ResCode.BAD_REQUEST.code, false, '暂无核查记录', {});
+            }
+
+            await verifiedHistory.update(req.body);
+            return MyResponse(res, this.ResCode.SUCCESS.code, true, '操作成功', {});
+        } catch (error) {
+            errLogger(`[EDIT_ACCOUNT_SECURITY_VERTIFICATION][${req.user_id}]: ${error.stack}`);
+            return MyResponse(res, this.ResCode.SERVER_ERROR.code, false, this.ResCode.SERVER_ERROR.msg, {});
+        }
+    }
 }
 
 module.exports = Controller;

@@ -1362,4 +1362,17 @@ const data = {
 
 // [GET] History
 const url = `${baseURL}/execution-confirmation-packages/history`;
+
+// [POST] Edit account security verification history
+const url = `${baseURL}/execution-confirmation-packages/edit-verified-history`;
+const data = {
+    kyc_name: '',
+    kyc_number: '',
+    kyc_phone: '',
+    platform_account: '',
+    platform_name: '',
+    bank_user_name: '',
+    bank_account_number: '',
+    bank_name: ''
+}
 ```
