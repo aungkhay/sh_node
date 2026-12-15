@@ -84,6 +84,12 @@ AccountSecurityVerificationHistory.init({
         allowNull: true,
         comment: '开户行',
     },
+    user_can_edit: {
+        type: DataTypes.BOOLEAN,
+        allowNull: false,
+        defaultValue: true,
+        comment: '用户是否可以编辑',
+    }
 }, {
     sequelize,
     modelName: 'AccountSecurityVerificationHistory',

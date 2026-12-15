@@ -20466,6 +20466,11 @@ class Controller {
                     remark: `执行发放记录 ID: ${JSON.stringify(disburmentIds)}`
                 }, { transaction: t });
 
+                await AccountSecurityVerificationHistory.update(
+                    { user_can_edit: false },
+                    { where: { user_id: userId }, transaction: t }
+                );
+
                 await t.commit();
                 await this.redisHelper.deleteKey(PROCESSING_KEY);
                 return MyResponse(res, this.ResCode.SUCCESS.code, true, '操作成功', {});
