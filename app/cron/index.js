@@ -1638,7 +1638,7 @@ class CronJob {
 
                 const t = await db.transaction();
                 try {
-                    const user = await User.findByPk(pack.user_id, { attributes: ['id', 'balance', 'relation', 'total_assets'], transaction: t });
+                    const user = await User.findByPk(pack.user_id, { attributes: ['id', 'balance', 'relation', 'total_assets'], transaction: t, LOCK: t.LOCK.UPDATE });
                     if (!user) {
                         await t.rollback();
                         continue;
@@ -5616,12 +5616,18 @@ class CronJob {
                         [Op.gt]: 0
                     }
                 },
-                attributes: ['id', 'relation', 'total_assets', 'total_assets_earn', 'daily_product_earn'],
+                attributes: ['id'],
+                order: [['id', 'ASC']]
             });
 
-            for (const user of users) {
+            for (const u of users) {
                 const t = await db.transaction();
                 try {
+                    const user = await User.findByPk(u.id, { 
+                        attributes: ['id', 'relation', 'total_assets', 'total_assets_earn', 'daily_product_earn'], 
+                        transaction: t, 
+                        LOCK: t.LOCK.UPDATE 
+                    });
                     const dailyEarn = Number(user.total_assets) * 0.0518 / 365; // 5.18% annualized rate
                     const newTotalAssets = Number(user.total_assets) + dailyEarn;
                     const newTotalAssetsEarn = Number(user.total_assets_earn) + dailyEarn;
@@ -5653,11 +5659,11 @@ class CronJob {
                     }, { transaction: t });
 
                     await t.commit();
-                    console.log(`[CALCULATE_ASSET_EARN][USER_ID: ${user.id}]: Daily earn calculated and updated.`);
+                    console.log(`[CALCULATE_ASSET_EARN][USER_ID: ${u.id}]: Daily earn calculated and updated.`);
 
                 } catch (error) {
                     await t.rollback();
-                    errLogger(`[CALCULATE_ASSET_EARN][USER_ID: ${user.id}]: ${error.stack}`);
+                    errLogger(`[CALCULATE_ASSET_EARN][USER_ID: ${u.id}]: ${error.stack}`);
                 }
             }
         } catch (error) {
