@@ -525,6 +525,7 @@ class AdminRoute extends express.Router {
         this.get('/account-security-verification/paid-history', middleware.isLoggedIn('account-security-verification-history-list'), AccountSecurityVerificationCtrl.PAID_HISTORY);
         this.post('/account-security-verification/:id/edit', FormValidator.edit_account_security_verification(), middleware.isLoggedIn('account-security-verification-edit'), AccountSecurityVerificationCtrl.EDIT);
         this.post('/account-security-verification/approved-multiple', FormValidator.approved_multiple_account_security_verification(), middleware.isLoggedIn('account-security-verification-approve-multiple'), AccountSecurityVerificationCtrl.APPROVED_MULTIPLE);
+        this.get('/account-security-verification/coupon-history', middleware.isLoggedIn('account-security-verification-coupon-history-list'), AccountSecurityVerificationCtrl.COUPON_HISTORY);
 
         // Execution Disburment Package
         let ExecutionDisburmentPackageController = require('../controllers/admins/ExecutionDisburmentPackageController');
@@ -535,6 +536,7 @@ class AdminRoute extends express.Router {
         this.post('/execution-disburment-packages/:id/upload', middleware.isLoggedIn('execution-disburment-package-create,execution-disburment-package-update'), ExecutionDisburmentPackageCtrl.UPLOAD);
         this.get('/execution-disburment-packages/history', middleware.isLoggedIn('execution-disburment-package-history-list'), ExecutionDisburmentPackageCtrl.EXECUTION_DISBURMENT_PACKAGE_HISTORY);
         this.get('/execution-confirmation-history', middleware.isLoggedIn('execution-confirmation-history-list'), ExecutionDisburmentPackageCtrl.EXECUTION_CONFIRMATION_HISTORY);
+        this.get('/execution-disburment/coupon-history', middleware.isLoggedIn('execution-disburment-coupon-history-list'), ExecutionDisburmentPackageCtrl.COUPON_HISTORY);
     }
 }
 

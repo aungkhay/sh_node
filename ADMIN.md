@@ -2951,6 +2951,15 @@ const data = {
     ids: [], // optional | min: 1
     is_approved_all: true, // optional true, false
 }
+
+
+// [GET] Coupon History
+const url = `${baseURL}/account-security-verification/coupon-history`;
+const params = {
+    phone: '',
+    startTime: '',
+    endTime: '',
+}
 ```
 
 ###  执行发放方案
@@ -3007,5 +3016,13 @@ const params = {
     startTime: '',
     endTime: '',
     is_internal_account: 0,
+}
+
+// [GET] Coupon History
+const url = `${baseURL}/execution-disburment/coupon-history`;
+const params = {
+    phone: '',
+    startTime: '',
+    endTime: '',
 }
 ```

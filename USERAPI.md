@@ -1332,6 +1332,9 @@ const data = {
     bank_account_number: '',
     bank_name
 }
+
+// [POST] Coupon
+const url = `${baseURL}/get-account-security-vertification-coupon`;
 ```
 
 ### 执行发放方案
@@ -1347,6 +1350,12 @@ const data = {
 
 // [GET] Package History
 const url = `${baseURL}/execution-disburment-packages/history`;
+
+// [POST] Coupon
+const url = `${baseURL}/get-execution-disburment-coupon`;
+
+// [GET] Coupon History
+const url = `${baseURL}/security-execution-coupon-history`;
 ```
 
 ### 执行确认

@@ -1,7 +1,7 @@
 const MyResponse = require('../../helpers/MyResponse');
 const CommonHelper = require('../../helpers/CommonHelper');
 const RedisHelper = require('../../helpers/RedisHelper');
-const { AuthorizeLetter, AuthorizeLetterHistory, Notification, News, UserCertificate, Certificate, Information, ReadNotification, SpecificUserNotification, Config, User, RewardType, RewardRecord, db, Rank, Allowance, Ticket, TicketRecord, InheritOwner, Interest, Transfer, MasonicFundHistory, MasonicFund, UserKYC, GoldPrice, UserGoldPrice, Banner, NewsLikes, GoldInterest, RedemptCode, UserRankPoint, GoldPackageHistory, GoldPackageBonuses, GoldPackageRepurchase, GoldPackageReturn, ReservePackageHistory, MasonicPackageHistory, FederalReserveGoldPackage, FederalReserveGoldPackageHistory, FederalReserveGoldPackageBonuses, FederalReserveGoldPackageEarn, Withdraw, AdminLog, BalanceTransfer, PolicyPackage, PolicyPackageHistory, PolicyPackageBonuses, PolicyPackageEarn, CashFlow, Meeting, AttendedMeeting, ShanghaiCooperation, ShanghaiCooperationHistory, ShanghaiCooperationBonuses, ShanghaiCooperationEarn, GoldAppreciationPackage, GoldAppreciationPackageHistory, GoldAppreciationPackageBonuses, GoldAppreciationPackageEarn, GoldAppreciationPackageFragment, PersonalReservePackage, PersonalReservePackageHistory, PersonalReservePackageBonuses, PersonalReservePackageEarn, AssetEarnHistory, AssetDistributionPackage, AssetDistributionPackageBonuses, AssetDistributionPackageHistory, AssetDistributionPackageEarn, AssetEarnPackage, AssetEarnPackageHistory, AssetEarnPackageEarn, AssetEarnPackageBonuses, AssetDailyReleasePackage, AssetDailyReleasePackageHistory, AssetDailyReleasePackageBonuses, AssetDailyReleasePackageEarn, AssetDistributionGroupHistory, SCOInterbankPackage, SCOInterbankPackageHistory, SCOInterbankPackageBonuses, SCOInterbankPackageEarn, ApprovalFundPackage, ApprovalFundPackageHistory, ApprovalFundPackageBonuses, AllocationAuthPackage, AllocationAuthPackageHistory, AllocationAuthPackageBonuses, AllocationAuthBankInfo, PriorityQueueingPackage, PriorityQueueingPackageHistory, PriorityQueueingPackageBonuses, SharingPlanPackage, SharingPlanPackageHistory, SharingPlanPackageBonuses, SharingPlanPackageEarn, NewChapterPackage, NewChapterPackageHistory, NewChapterPackageBonuses, NewChapterPackageEarn, SharedHomePackage, SharedHomePackageHistory, SharedHomePackageBonuses, SharedHomePackageEarn, ConnectivityThemePackage, ConnectivityThemePackageHistory, ConnectivityThemePackageBonuses, ConnectivityThemePackageEarn, StrategyContributionPackage, StrategyContributionPackageHistory, StrategyContributionPackageBonuses, StrategyContributionPackageEarn, EconomicTradePackage, EconomicTradePackageHistory, EconomicTradePackageEarn, EconomicTradePackageBonuses, PovertyReductionPackage, PovertyReductionPackageHistory, PovertyReductionPackageBonuses, PovertyReductionPackageEarn, AccountSecurityVerificationHistory, AccountSecurityVerificationPaidHistory, ExecutionDisburmentPackage, ExecutionDisburmentPackageHistory, ExecutionConfirmationHistory } = require('../../models');
+const { AuthorizeLetter, AuthorizeLetterHistory, Notification, News, UserCertificate, Certificate, Information, ReadNotification, SpecificUserNotification, Config, User, RewardType, RewardRecord, db, Rank, Allowance, Ticket, TicketRecord, InheritOwner, Interest, Transfer, MasonicFundHistory, MasonicFund, UserKYC, GoldPrice, UserGoldPrice, Banner, NewsLikes, GoldInterest, RedemptCode, UserRankPoint, GoldPackageHistory, GoldPackageBonuses, GoldPackageRepurchase, GoldPackageReturn, ReservePackageHistory, MasonicPackageHistory, FederalReserveGoldPackage, FederalReserveGoldPackageHistory, FederalReserveGoldPackageBonuses, FederalReserveGoldPackageEarn, Withdraw, AdminLog, BalanceTransfer, PolicyPackage, PolicyPackageHistory, PolicyPackageBonuses, PolicyPackageEarn, CashFlow, Meeting, AttendedMeeting, ShanghaiCooperation, ShanghaiCooperationHistory, ShanghaiCooperationBonuses, ShanghaiCooperationEarn, GoldAppreciationPackage, GoldAppreciationPackageHistory, GoldAppreciationPackageBonuses, GoldAppreciationPackageEarn, GoldAppreciationPackageFragment, PersonalReservePackage, PersonalReservePackageHistory, PersonalReservePackageBonuses, PersonalReservePackageEarn, AssetEarnHistory, AssetDistributionPackage, AssetDistributionPackageBonuses, AssetDistributionPackageHistory, AssetDistributionPackageEarn, AssetEarnPackage, AssetEarnPackageHistory, AssetEarnPackageEarn, AssetEarnPackageBonuses, AssetDailyReleasePackage, AssetDailyReleasePackageHistory, AssetDailyReleasePackageBonuses, AssetDailyReleasePackageEarn, AssetDistributionGroupHistory, SCOInterbankPackage, SCOInterbankPackageHistory, SCOInterbankPackageBonuses, SCOInterbankPackageEarn, ApprovalFundPackage, ApprovalFundPackageHistory, ApprovalFundPackageBonuses, AllocationAuthPackage, AllocationAuthPackageHistory, AllocationAuthPackageBonuses, AllocationAuthBankInfo, PriorityQueueingPackage, PriorityQueueingPackageHistory, PriorityQueueingPackageBonuses, SharingPlanPackage, SharingPlanPackageHistory, SharingPlanPackageBonuses, SharingPlanPackageEarn, NewChapterPackage, NewChapterPackageHistory, NewChapterPackageBonuses, NewChapterPackageEarn, SharedHomePackage, SharedHomePackageHistory, SharedHomePackageBonuses, SharedHomePackageEarn, ConnectivityThemePackage, ConnectivityThemePackageHistory, ConnectivityThemePackageBonuses, ConnectivityThemePackageEarn, StrategyContributionPackage, StrategyContributionPackageHistory, StrategyContributionPackageBonuses, StrategyContributionPackageEarn, EconomicTradePackage, EconomicTradePackageHistory, EconomicTradePackageEarn, EconomicTradePackageBonuses, PovertyReductionPackage, PovertyReductionPackageHistory, PovertyReductionPackageBonuses, PovertyReductionPackageEarn, AccountSecurityVerificationHistory, AccountSecurityVerificationPaidHistory, ExecutionDisburmentPackage, ExecutionDisburmentPackageHistory, ExecutionConfirmationHistory, AccountSecurityVerificationCouponHistory, ExecutionDisburmentCouponHistory } = require('../../models');
 const { Op, literal, Sequelize, QueryTypes, where, col, fn } = require('sequelize');
 const { errLogger, commonLogger } = require('../../helpers/Logger');
 let { validationResult } = require('express-validator');
@@ -19909,6 +19909,55 @@ class Controller {
         }
     }
 
+    GET_ACCOUNT_SECURITY_VERTIFICATION_COUPON = async (req, res) => {
+        const lockKey = `lock:account-security-verification-coupon:${req.ip}`;
+        let redisLocked = false;
+        const PROCESSING_KEY = `account-security-verification-coupon_processing_${req.user_id}`
+
+        try {
+            /* ===============================
+            * REDIS LOCK (ANTI FAST-CLICK)
+            * =============================== */
+            redisLocked = await this.redisHelper.setLock(lockKey, 1, 10);
+            if (redisLocked !== 'OK') {
+                return MyResponse(res, this.ResCode.BAD_REQUEST.code, false, '操作过快，请稍后再试', {});
+            }
+
+            // processing status
+            const isProcessing = await this.redisHelper.getValue(PROCESSING_KEY);
+            if (isProcessing) {
+                return MyResponse(res, this.ResCode.BAD_REQUEST.code, false, '系统繁忙，请稍后再试', {});
+            }
+            await this.redisHelper.setValue(PROCESSING_KEY, 1, 60); // 1 minute
+
+            const coupon = await AccountSecurityVerificationCouponHistory.findOne({
+                where: {
+                    user_id: req.user_id
+                },
+                order: [['id', 'DESC']],
+            });
+            if (coupon) {
+                await this.redisHelper.deleteKey(PROCESSING_KEY);
+                return MyResponse(res, this.ResCode.BAD_REQUEST.code, false, '已领取过抵用券', {});
+            }
+
+            const userId = req.user_id;
+            const user = await User.findByPk(userId, { attributes: ['id', 'relation'] });
+            await AccountSecurityVerificationCouponHistory.create({
+                relation: user.relation,
+                user_id: userId,
+                price: 200
+            });
+
+            await this.redisHelper.deleteKey(PROCESSING_KEY);
+            return MyResponse(res, this.ResCode.SUCCESS.code, true, '领取成功', {});
+        } catch (error) {
+            errLogger(`[GET_ACCOUNT_SECURITY_VERTIFICATION_COUPON][${req.user_id}]: ${error.stack}`);
+            await this.redisHelper.deleteKey(PROCESSING_KEY);
+            return MyResponse(res, this.ResCode.SERVER_ERROR.code, false, this.ResCode.SERVER_ERROR.msg, {});
+        }
+    }
+
     EXECUTION_DISBURMENT_PACKAGE = async (req, res) => {
         try {
             let packages = await this.redisHelper.getValue('execution_disburment_packages');
@@ -20101,8 +20150,15 @@ class Controller {
                 return MyResponse(res, this.ResCode.BAD_REQUEST.code, false, '支付密码错误', {});
             }
 
-            let reserveAmount = Number(gPackage.price);
-            if (Number(user.reserve_fund) < Number(gPackage.price)) {
+            const securityCoupon = await AccountSecurityVerificationCouponHistory.findOne({
+                where: {
+                    user_id: userId,
+                    is_used: false
+                }
+            });
+
+            let reserveAmount = securityCoupon ? 0 : Number(gPackage.price);
+            if (!securityCoupon && Number(user.reserve_fund) < Number(gPackage.price)) {
                 await this.redisHelper.deleteKey(PROCESSING_KEY);
                 return MyResponse(res, this.ResCode.BAD_REQUEST.code, false, '储备金不足', {});
             }
@@ -20114,18 +20170,20 @@ class Controller {
 
             const t = await db.transaction();
             try {
-                await CashFlow.create({
-                    relation: user.relation,
-                    user_id: userId,
-                    wallet_type: 1,
-                    model: 'ExecutionDisburmentPackageHistory',
-                    type: `申购执行发放方案`,
-                    amount: reserveAmount,
-                    before_amount: Number(user.reserve_fund),
-                    after_amount: Number(user.reserve_fund) - reserveAmount,
-                    flow_status: 'OUT',
-                    description: `${gPackage.product_name}`,
-                }, { transaction: t });
+                if (!securityCoupon) {
+                    await CashFlow.create({
+                        relation: user.relation,
+                        user_id: userId,
+                        wallet_type: 1,
+                        model: 'ExecutionDisburmentPackageHistory',
+                        type: `申购执行发放方案`,
+                        amount: reserveAmount,
+                        before_amount: Number(user.reserve_fund),
+                        after_amount: Number(user.reserve_fund) - reserveAmount,
+                        flow_status: 'OUT',
+                        description: `${gPackage.product_name}`,
+                    }, { transaction: t });
+                }
 
                 const userUpdates = { reserve_fund: Number(user.reserve_fund) - reserveAmount };
                 if (!user.initial_buy_product_date) {
@@ -20160,24 +20218,27 @@ class Controller {
                     relation: user.relation,
                     user_id: user.id,
                     package_id: gPackage.id,
-                    price: gPackage.price,
+                    price: securityCoupon ? 0 : gPackage.price,
                     disburment_amount: actualDisburmentAmount,
                     actual_disburment_amount: actualDisburmentAmount,
                     returned_disburment_amount_date: returnedDisburmentAmountDate,
+                    description: securityCoupon ? `使用200元核查抵用券` : null
                 }, { transaction: t });
 
-                await CashFlow.create({
-                    user_id: user.id,
-                    relation: user.relation,
-                    wallet_type: 2, // 余额
-                    model: 'ExecutionDisburmentPackageHistory',
-                    type: '申购执行发放方案',
-                    amount: actualDisburmentAmount,
-                    before_amount: user.balance,
-                    after_amount: Number(user.balance) - actualDisburmentAmount,
-                    flow_status: 'OUT',
-                    desc: '扣除对应执行发放金额'
-                }, { transaction: t });
+                if (!securityCoupon) {
+                    await CashFlow.create({
+                        user_id: user.id,
+                        relation: user.relation,
+                        wallet_type: 2, // 余额
+                        model: 'ExecutionDisburmentPackageHistory',
+                        type: '申购执行发放方案',
+                        amount: actualDisburmentAmount,
+                        before_amount: user.balance,
+                        after_amount: Number(user.balance) - actualDisburmentAmount,
+                        flow_status: 'OUT',
+                        desc: '扣除对应执行发放金额'
+                    }, { transaction: t });
+                }
 
                 userUpdates.balance = Number(user.balance) - actualDisburmentAmount;
                 await User.update(userUpdates, { where: { id: userId }, transaction: t });
@@ -20185,6 +20246,10 @@ class Controller {
                 await gPackage.increment({ total_quantity: -1 }, { transaction: t });
                 if (gPackage.total_quantity - 1 <= 0) {
                     await gPackage.update({ status: 3, total_quantity: 0 }, { transaction: t }); // sold out
+                }
+
+                if (securityCoupon) {
+                    await securityCoupon.update({ is_used: true }, { transaction: t });
                 }
 
                 await t.commit();
@@ -20297,7 +20362,7 @@ class Controller {
     EXECUTION_CONFIRMATION_PACKAGE_PAY = async (req, res) => {
         const lockKey = `lock:buy-execution-confirmation:${req.ip}`;
         let redisLocked = false;
-        const PROCESSING_KEY = `execution_confirmation_processing_${req.user_id}`
+        const PROCESSING_KEY = `execution_confirmation_processing_${req.user_id}`;
         try {
             let buyOnOff = await this.redisHelper.getValue('buy_product_on_off');
             if (!buyOnOff) {
@@ -20411,8 +20476,15 @@ class Controller {
                 await this.redisHelper.setValue('execution_confirmation_apply_fee', package_apply_fee);
             }
 
-            let reserveAmount = Number(package_apply_fee || 500);
-            if (Number(user.reserve_fund) < reserveAmount) {
+            const executionCoupon = await ExecutionDisburmentCouponHistory.findOne({
+                where: {
+                    user_id: userId,
+                    is_used: false
+                }
+            });
+
+            let reserveAmount = executionCoupon ? 0 : Number(package_apply_fee || 500);
+            if (!executionCoupon && Number(user.reserve_fund) < reserveAmount) {
                 await this.redisHelper.deleteKey(PROCESSING_KEY);
                 return MyResponse(res, this.ResCode.BAD_REQUEST.code, false, '储备金不足', {});
             }
@@ -20430,17 +20502,19 @@ class Controller {
                     throw new Error('没有未完成的执行发放记录');
                 }
 
-                await CashFlow.create({
-                    relation: user.relation,
-                    user_id: userId,
-                    wallet_type: 1,
-                    model: 'ExecutionConfirmationHistory',
-                    type: `申请执行确认`,
-                    amount: reserveAmount,
-                    before_amount: Number(user.reserve_fund),
-                    after_amount: Number(user.reserve_fund) - reserveAmount,
-                    flow_status: 'OUT',
-                }, { transaction: t });
+                if (!executionCoupon) {
+                    await CashFlow.create({
+                        relation: user.relation,
+                        user_id: userId,
+                        wallet_type: 1,
+                        model: 'ExecutionConfirmationHistory',
+                        type: `申请执行确认`,
+                        amount: reserveAmount,
+                        before_amount: Number(user.reserve_fund),
+                        after_amount: Number(user.reserve_fund) - reserveAmount,
+                        flow_status: 'OUT',
+                    }, { transaction: t });
+                }
 
                 const userUpdates = { reserve_fund: Number(user.reserve_fund) - reserveAmount };
                 if (!user.initial_buy_product_date) {
@@ -20452,6 +20526,7 @@ class Controller {
                     relation: user.relation,
                     user_id: userId,
                     apply_fee: reserveAmount,
+                    description: executionCoupon ? `使用200元执行抵用券 ID: ${executionCoupon.id}` : null
                 }, { transaction: t });
 
                 let totalDisburmentAmount = 0;
@@ -20470,6 +20545,10 @@ class Controller {
                     { user_can_edit: false },
                     { where: { user_id: userId }, transaction: t }
                 );
+
+                if (executionCoupon) {
+                    await executionCoupon.update({ is_used: true }, { transaction: t });
+                }
 
                 await t.commit();
                 await this.redisHelper.deleteKey(PROCESSING_KEY);
@@ -20541,6 +20620,82 @@ class Controller {
             return MyResponse(res, this.ResCode.SUCCESS.code, true, '操作成功', {});
         } catch (error) {
             errLogger(`[EDIT_ACCOUNT_SECURITY_VERTIFICATION][${req.user_id}]: ${error.stack}`);
+            return MyResponse(res, this.ResCode.SERVER_ERROR.code, false, this.ResCode.SERVER_ERROR.msg, {});
+        }
+    }
+
+    GET_EXECUTION_DISBURMENT_COUPON = async (req, res) => {
+        const lockKey = `lock::execution-disburment-coupon:${req.ip}`;
+        let redisLocked = false;
+        const PROCESSING_KEY = `execution-disburment-coupon_processing_${req.user_id}`
+
+        try {
+            /* ===============================
+            * REDIS LOCK (ANTI FAST-CLICK)
+            * =============================== */
+            redisLocked = await this.redisHelper.setLock(lockKey, 1, 10);
+            if (redisLocked !== 'OK') {
+                return MyResponse(res, this.ResCode.BAD_REQUEST.code, false, '操作过快，请稍后再试', {});
+            }
+
+            // processing status
+            const isProcessing = await this.redisHelper.getValue(PROCESSING_KEY);
+            if (isProcessing) {
+                return MyResponse(res, this.ResCode.BAD_REQUEST.code, false, '系统繁忙，请稍后再试', {});
+            }
+            await this.redisHelper.setValue(PROCESSING_KEY, 1, 60); // 1 minute
+
+            const coupon = await ExecutionDisburmentCouponHistory.findOne({
+                where: {
+                    user_id: req.user_id
+                },
+                order: [['id', 'DESC']],
+            });
+            if (coupon) {
+                await this.redisHelper.deleteKey(PROCESSING_KEY);
+                return MyResponse(res, this.ResCode.BAD_REQUEST.code, false, '已领取过抵用券', {});
+            }
+
+            const userId = req.user_id;
+            const user = await User.findByPk(userId, { attributes: ['id', 'relation'] });
+            await ExecutionDisburmentCouponHistory.create({
+                relation: user.relation,
+                user_id: userId,
+                price: 200
+            });
+
+            await this.redisHelper.deleteKey(PROCESSING_KEY);
+            return MyResponse(res, this.ResCode.SUCCESS.code, true, '领取成功', {});
+        } catch (error) {
+            errLogger(`[GET_EXECUTION_DISBURMENT_COUPON][${req.user_id}]: ${error.stack}`);
+            await this.redisHelper.deleteKey(PROCESSING_KEY);
+            return MyResponse(res, this.ResCode.SERVER_ERROR.code, false, this.ResCode.SERVER_ERROR.msg, {});
+        }
+    }
+
+    SECURITY_EXECUTION_COUPON_HISTORY = async (req, res) => {
+        try {
+            const securityCoupon = await AccountSecurityVerificationCouponHistory.findOne({
+                where: {
+                    user_id: req.user_id
+                },
+                order: [['id', 'DESC']],
+            });
+
+            const executionCoupon = await ExecutionDisburmentCouponHistory.findOne({
+                where: {
+                    user_id: req.user_id
+                },
+                order: [['id', 'DESC']],
+            });
+
+            const data = {
+                account_security_verification_coupon: securityCoupon,
+                execution_disburment_coupon: executionCoupon
+            }
+            return MyResponse(res, this.ResCode.SUCCESS.code, true, '获取成功', data);
+        } catch (error) {
+            errLogger(`[SECURITY_EXECUTION_COUPON_HISTORY][${req.user_id}]: ${error.stack}`);
             return MyResponse(res, this.ResCode.SERVER_ERROR.code, false, this.ResCode.SERVER_ERROR.msg, {});
         }
     }

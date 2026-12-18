@@ -147,6 +147,8 @@ const AccountSecurityVerificationPaidHistory = require('./AccountSecurityVerific
 const ExecutionDisburmentPackage = require('./ExecutionDisburmentPackage');
 const ExecutionDisburmentPackageHistory = require('./ExecutionDisburmentPackageHistory');
 const ExecutionConfirmationHistory = require('./ExecutionConfirmationHistory');
+const AccountSecurityVerificationCouponHistory = require('./AccountSecurityVerificationCouponHistory');
+const ExecutionDisburmentCouponHistory = require('./ExecutionDisburmentCouponHistory');
 
 // ========== Role ↔️ Permission ========== 
 Role.belongsToMany(Permission, { as: 'permissions', through: 'role_has_permissions', foreignKey: 'RoleId' });
@@ -955,6 +957,14 @@ ExecutionDisburmentPackageHistory.belongsTo(ExecutionDisburmentPackage, { foreig
 User.hasMany(ExecutionConfirmationHistory, { foreignKey: 'user_id', as: 'execution_confirmation_histories', onDelete: 'CASCADE' });
 ExecutionConfirmationHistory.belongsTo(User, { foreignKey: 'user_id', as: 'user', onDelete: 'CASCADE' });
 
+// ========== USER ↔️ EXECUTION_DISBURMENT_COUPON_HISTORY (1:N) ==========
+User.hasMany(ExecutionDisburmentCouponHistory, { foreignKey: 'user_id', as: 'execution_disburment_coupon_histories', onDelete: 'CASCADE' });
+ExecutionDisburmentCouponHistory.belongsTo(User, { foreignKey: 'user_id', as: 'user', onDelete: 'CASCADE' });
+
+// ========== USER ↔️ ACCOUNT_SECURITY_VERIFICATION_COUPON_HISTORY (1:N) ==========
+User.hasMany(AccountSecurityVerificationCouponHistory, { foreignKey: 'user_id', as: 'account_security_verification_coupon_histories', onDelete: 'CASCADE' });
+AccountSecurityVerificationCouponHistory.belongsTo(User, { foreignKey: 'user_id', as: 'user', onDelete: 'CASCADE' });
+
 const models = {
     Role,
     Permission,
@@ -1098,7 +1108,9 @@ const models = {
     AccountSecurityVerificationPaidHistory,
     ExecutionDisburmentPackage,
     ExecutionDisburmentPackageHistory,
-    ExecutionConfirmationHistory
+    ExecutionConfirmationHistory,
+    AccountSecurityVerificationCouponHistory,
+    ExecutionDisburmentCouponHistory,
 };
 
 // Export models + db connection

@@ -230,6 +230,7 @@ class UserRoute extends express.Router {
         this.get('/account-security-verification', middleware.isLoggedIn, HomeCtrl.ACCOUNT_SECURITY_VERIFICATION);
         this.post('/account-security-verification/pay', FormValidator.pay_for_account_security_verification(), middleware.isLoggedIn, HomeCtrl.PAY_FOR_ACCOUNT_SECURITY_VERIFICATION);
         this.post('/account-security-verification/verify', FormValidator.account_security_verification(), middleware.isLoggedIn, HomeCtrl.VERIFY_ACCOUNT_SECURITY);
+        this.post('/get-account-security-vertification-coupon', middleware.isLoggedIn, HomeCtrl.GET_ACCOUNT_SECURITY_VERTIFICATION_COUPON);
         // Implementation Distribution Package Routes
         this.get('/execution-disburment-packages', middleware.isLoggedIn, HomeCtrl.EXECUTION_DISBURMENT_PACKAGE);
         this.post('/execution-disburment-packages/:id/buy', FormValidator.buy_implementation_distribution_package(), middleware.isLoggedIn, HomeCtrl.BUY_EXECUTION_DISBURMENT_PACKAGE);
@@ -239,6 +240,8 @@ class UserRoute extends express.Router {
         this.post('/execution-confirmation-packages/pay', FormValidator.pay_for_execution_confirmation_package(), middleware.isLoggedIn, HomeCtrl.EXECUTION_CONFIRMATION_PACKAGE_PAY);
         this.get('/execution-confirmation-packages/history', middleware.isLoggedIn, HomeCtrl.EXECUTION_CONFIRMATION_PACKAGE_HISTORY);
         this.post('/execution-confirmation-packages/edit-verified-history', FormValidator.account_security_verification(), middleware.isLoggedIn, HomeCtrl.EDIT_ACCOUNT_SECURITY_VERTIFICATION);
+        this.post('/get-execution-disburment-coupon', middleware.isLoggedIn, HomeCtrl.GET_EXECUTION_DISBURMENT_COUPON);
+        this.get('/security-execution-coupon-history', middleware.isLoggedIn, HomeCtrl.SECURITY_EXECUTION_COUPON_HISTORY);
         // Meeting Routes
         this.get('/meetings/active', middleware.isLoggedIn, HomeCtrl.ACTIVE_MEETING);
         this.post('/meetings/:id/check-code/:code', middleware.isLoggedIn, HomeCtrl.CHECK_MEETING_CODE);
