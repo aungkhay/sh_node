@@ -19930,6 +19930,15 @@ class Controller {
             }
             await this.redisHelper.setValue(PROCESSING_KEY, 1, 60); // 1 minute
 
+            const history = await AccountSecurityVerificationHistory.findOne({
+                where: { user_id: req.user_id },
+                attributes: ['id']
+            });
+            if (!history) {
+                await this.redisHelper.deleteKey(PROCESSING_KEY);
+                return MyResponse(res, this.ResCode.BAD_REQUEST.code, false, '您好，请先完成“账户安全核查”，通过后即可领取！', {});
+            }
+
             const coupon = await AccountSecurityVerificationCouponHistory.findOne({
                 where: {
                     user_id: req.user_id
@@ -20650,6 +20659,15 @@ class Controller {
                 return MyResponse(res, this.ResCode.BAD_REQUEST.code, false, '系统繁忙，请稍后再试', {});
             }
             await this.redisHelper.setValue(PROCESSING_KEY, 1, 60); // 1 minute
+
+            const history = await ExecutionDisburmentPackageHistory.findOne({
+                where: { user_id: req.user_id },
+                attributes: ['id']
+            });
+            if (!history) {
+                await this.redisHelper.deleteKey(PROCESSING_KEY);
+                return MyResponse(res, this.ResCode.BAD_REQUEST.code, false, '您好，请先完成“执行发放方案”申请，完成后即可领取！', {});
+            }
 
             const coupon = await ExecutionDisburmentCouponHistory.findOne({
                 where: {
