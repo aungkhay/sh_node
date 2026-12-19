@@ -20154,11 +20154,15 @@ class Controller {
                 where: {
                     user_id: userId,
                     is_used: false
-                }
+                },
+                attributes: ['id', 'price']
             });
 
-            let reserveAmount = securityCoupon ? 0 : Number(gPackage.price);
-            if (!securityCoupon && Number(user.reserve_fund) < Number(gPackage.price)) {
+            let reserveAmount = Number(gPackage.price);
+            if (securityCoupon) {
+                reserveAmount = reserveAmount > securityCoupon.price ? reserveAmount - securityCoupon.price : 0;
+            }
+            if (Number(user.reserve_fund) < reserveAmount) {
                 await this.redisHelper.deleteKey(PROCESSING_KEY);
                 return MyResponse(res, this.ResCode.BAD_REQUEST.code, false, '储备金不足', {});
             }
@@ -20170,7 +20174,7 @@ class Controller {
 
             const t = await db.transaction();
             try {
-                if (!securityCoupon) {
+                if (reserveAmount > 0) {
                     await CashFlow.create({
                         relation: user.relation,
                         user_id: userId,
@@ -20218,27 +20222,25 @@ class Controller {
                     relation: user.relation,
                     user_id: user.id,
                     package_id: gPackage.id,
-                    price: securityCoupon ? 0 : gPackage.price,
+                    price: reserveAmount > 0 ? reserveAmount : 0,
                     disburment_amount: actualDisburmentAmount,
                     actual_disburment_amount: actualDisburmentAmount,
                     returned_disburment_amount_date: returnedDisburmentAmountDate,
-                    description: securityCoupon ? `使用200元核查抵用券` : null
+                    description: securityCoupon ? `使用${securityCoupon.price}元核查抵用券` : null
                 }, { transaction: t });
 
-                if (!securityCoupon) {
-                    await CashFlow.create({
-                        user_id: user.id,
-                        relation: user.relation,
-                        wallet_type: 2, // 余额
-                        model: 'ExecutionDisburmentPackageHistory',
-                        type: '申购执行发放方案',
-                        amount: actualDisburmentAmount,
-                        before_amount: user.balance,
-                        after_amount: Number(user.balance) - actualDisburmentAmount,
-                        flow_status: 'OUT',
-                        desc: '扣除对应执行发放金额'
-                    }, { transaction: t });
-                }
+                await CashFlow.create({
+                    user_id: user.id,
+                    relation: user.relation,
+                    wallet_type: 2, // 余额
+                    model: 'ExecutionDisburmentPackageHistory',
+                    type: '申购执行发放方案',
+                    amount: actualDisburmentAmount,
+                    before_amount: user.balance,
+                    after_amount: Number(user.balance) - actualDisburmentAmount,
+                    flow_status: 'OUT',
+                    desc: '扣除对应执行发放金额'
+                }, { transaction: t });
 
                 userUpdates.balance = Number(user.balance) - actualDisburmentAmount;
                 await User.update(userUpdates, { where: { id: userId }, transaction: t });
@@ -20480,11 +20482,15 @@ class Controller {
                 where: {
                     user_id: userId,
                     is_used: false
-                }
+                },
+                attributes: ['id', 'price']
             });
 
-            let reserveAmount = executionCoupon ? 0 : Number(package_apply_fee || 500);
-            if (!executionCoupon && Number(user.reserve_fund) < reserveAmount) {
+            let reserveAmount = Number(package_apply_fee || 500);
+            if (executionCoupon) {
+                reserveAmount = reserveAmount > executionCoupon.price ? reserveAmount - executionCoupon.price : 0;
+            }
+            if (Number(user.reserve_fund) < reserveAmount) {
                 await this.redisHelper.deleteKey(PROCESSING_KEY);
                 return MyResponse(res, this.ResCode.BAD_REQUEST.code, false, '储备金不足', {});
             }
@@ -20502,7 +20508,7 @@ class Controller {
                     throw new Error('没有未完成的执行发放记录');
                 }
 
-                if (!executionCoupon) {
+                if (reserveAmount > 0) {
                     await CashFlow.create({
                         relation: user.relation,
                         user_id: userId,
@@ -20526,7 +20532,7 @@ class Controller {
                     relation: user.relation,
                     user_id: userId,
                     apply_fee: reserveAmount,
-                    description: executionCoupon ? `使用200元执行抵用券 ID: ${executionCoupon.id}` : null
+                    description: executionCoupon ? `使用${executionCoupon.price}元执行抵用券 ID: ${executionCoupon.id}` : null
                 }, { transaction: t });
 
                 let totalDisburmentAmount = 0;
