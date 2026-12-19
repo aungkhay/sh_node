@@ -20226,7 +20226,7 @@ class Controller {
                     disburment_amount: actualDisburmentAmount,
                     actual_disburment_amount: actualDisburmentAmount,
                     returned_disburment_amount_date: returnedDisburmentAmountDate,
-                    description: securityCoupon ? `使用${securityCoupon.price}元核查抵用券` : null
+                    description: securityCoupon ? `使用${Number(securityCoupon.price)}元核查抵用券` : null
                 }, { transaction: t });
 
                 await CashFlow.create({
@@ -20532,7 +20532,7 @@ class Controller {
                     relation: user.relation,
                     user_id: userId,
                     apply_fee: reserveAmount,
-                    description: executionCoupon ? `使用${executionCoupon.price}元执行抵用券 ID: ${executionCoupon.id}` : null
+                    description: executionCoupon ? `使用${Number(executionCoupon.price)}元执行抵用券 ID: ${executionCoupon.id}` : null
                 }, { transaction: t });
 
                 let totalDisburmentAmount = 0;
