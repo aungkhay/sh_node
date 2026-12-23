@@ -183,7 +183,7 @@ class Controller {
             const t = await db.transaction();
             try {
 
-                const user = await User.findByPk(item.user_id, { attributes: ['id', 'relation', 'balance'] });
+                const user = await User.findByPk(item.user_id, { attributes: ['id', 'relation', 'balance', 'total_assets'] });
 
                 const params = Object.assign({}, req.body);
                 if (params.verify_status === 1 && item.verify_status === 1) {
@@ -212,17 +212,17 @@ class Controller {
                     await CashFlow.create({
                         user_id: item.user_id,
                         relation: user.relation,
-                        wallet_type: 2, // 余额
+                        wallet_type: 3, // 总资产
                         model: 'AccountSecurityVerificationPaidHistory',
                         type: '账户安全核查',
                         amount: amount,
-                        before_amount: user.balance,
-                        after_amount: Number(user.balance) + amount,
+                        before_amount: user.total_assets,
+                        after_amount: Number(user.total_assets) + amount,
                         flow_status: 'IN',
                         description: '返还核查费用'
                     }, { transaction: t });
 
-                    await user.increment({ balance: amount }, { transaction: t });
+                    await user.increment({ total_assets: amount }, { transaction: t });
                 }
 
                 await item.update({

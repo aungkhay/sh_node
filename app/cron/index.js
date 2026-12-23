@@ -115,7 +115,7 @@ class CronJob {
         // Run at 5:00 AM Every day
         cron.schedule('30 2 * * *', this.SHARED_HOME_PACKAGE_EARN).start();
         // Run at 6 AM Every day
-        cron.schedule('0 3 * * *', this.RETURN_STRATEGY_CONTRIBUTION_PACKAGE_EARN).start();
+        cron.schedule('0 3 * * *', this.RETURN_STRATEGY_CONTRIBUTION_PACKAGE_EARN).start(); // completed
         // Run at 7:00 AM Every day
         cron.schedule('30 3 * * *', this.RETURN_ECONOMIC_TRADE_PACKAGE_EARN).start(); // once/30 days
         // Run at 10th day of every month at 4:00 AM
@@ -6392,19 +6392,19 @@ class CronJob {
             for (const history of histories) {
                 const t = await db.transaction();
                 try {
-                    const user = await User.findByPk(history.user_id, { attributes: ['id', 'relation', 'balance'], transaction: t });
+                    const user = await User.findByPk(history.user_id, { attributes: ['id', 'relation', 'balance', 'total_assets'], transaction: t });
                     if (!user) continue;
 
                     const dailyEarn = Number(history.daily_earn);
                     await CashFlow.create({
                         user_id: user.id,
                         relation: user.relation,
-                        wallet_type: 2, // 余额
+                        wallet_type: 3, // 资产宝
                         model: 'SharingPlanPackageEarn',
                         type: '上合共享-每日收益',
                         amount: dailyEarn,
-                        before_amount: user.balance,
-                        after_amount: Number(user.balance) + dailyEarn,
+                        before_amount: user.total_assets,
+                        after_amount: Number(user.total_assets) + dailyEarn,
                         flow_status: 'IN',
                         description: `${history.package ? history.package.product_name : ''}`,
                     }, { transaction: t });
@@ -6417,7 +6417,7 @@ class CronJob {
                         description: `${history.package ? history.package.product_name : ''}`,
                     }, { transaction: t });
 
-                    await user.increment({ balance: dailyEarn }, { transaction: t });
+                    await user.increment({ total_assets: dailyEarn }, { transaction: t });
                     await t.commit();
 
                     console.log(`[SHARING_PLAN_DAILY_EARN]: User ${user.id} earned ${dailyEarn}`);
@@ -6453,7 +6453,7 @@ class CronJob {
             for (const history of histories) {
                 const t = await db.transaction();
                 try {
-                    const user = await User.findByPk(history.user_id, { attributes: ['id', 'relation', 'balance', 'sharing_amount'], transaction: t });
+                    const user = await User.findByPk(history.user_id, { attributes: ['id', 'relation', 'balance', 'sharing_amount', 'total_assets'], transaction: t });
                     if (!user) {
                         await t.rollback();
                         continue;
@@ -6468,16 +6468,16 @@ class CronJob {
                         cashflows.push({
                             user_id: user.id,
                             relation: user.relation,
-                            wallet_type: 2, // 余额
+                            wallet_type: 3, // 总资产
                             model: 'SharingPlanPackageHistory',
                             type: '上合共享-返还本金',
                             amount: originPrice,
-                            before_amount: user.balance,
-                            after_amount: Number(user.balance) + originPrice,
+                            before_amount: user.total_assets,
+                            after_amount: Number(user.total_assets) + originPrice,
                             flow_status: 'IN',
                             description: `${history.package ? history.package.product_name : ''}`,
                         });
-                        userUpdate.balance = Number(user.balance) + originPrice;
+                        userUpdate.total_assets = Number(user.total_assets) + originPrice;
                     }
                     if (!history.is_returned_share_amount) {
                         cashflows.push({
@@ -6540,14 +6540,15 @@ class CronJob {
             for (const history of histories) {
                 const t = await db.transaction();
                 try {
-                    const user = await User.findByPk(history.user_id, { attributes: ['id', 'relation', 'balance', 'sharing_amount'], transaction: t });
+                    const user = await User.findByPk(history.user_id, { attributes: ['id', 'relation', 'balance', 'sharing_amount', 'total_assets'], transaction: t });
                     if (!user) continue;
 
                     const cashflows = [];
                     const originPrice = Number(history.price); 
                     const shareAmount = Number(history.share_amount);
                     const shareDevFund = Number(history.share_dev_fund);
-                    let newBalance = Number(user.balance);
+                    // let newBalance = Number(user.balance);
+                    let newTotalAssets = Number(user.total_assets);
 
                     const userUpdate = {}
                     const historyUpdate = {}
@@ -6556,16 +6557,17 @@ class CronJob {
                         cashflows.push({
                             user_id: user.id,
                             relation: user.relation,
-                            wallet_type: 2, // 余额
+                            wallet_type: 3, // 资产宝
                             model: 'NewChapterPackageHistory',
                             type: '上合组织发展新篇章',
                             amount: originPrice,
-                            before_amount: newBalance,
-                            after_amount: newBalance + originPrice,
+                            before_amount: newTotalAssets,
+                            after_amount: newTotalAssets + originPrice,
                             flow_status: 'IN',
                             description: `${history.package ? history.package.product_name : ''} . 返还本金`,
                         });
-                        newBalance += originPrice;
+                        // newBalance += originPrice;
+                        newTotalAssets += originPrice;
 
                         await NewChapterPackageEarn.create({
                             user_id: user.id,
@@ -6610,16 +6612,16 @@ class CronJob {
                         cashflows.push({
                             user_id: user.id,
                             relation: user.relation,
-                            wallet_type: 2, // 余额
+                            wallet_type: 3, // 资产宝
                             model: 'NewChapterPackageHistory',
                             type: '上合组织发展新篇章',
                             amount: shareDevFund,
-                            before_amount: newBalance,
-                            after_amount: newBalance + shareDevFund,
+                            before_amount: newTotalAssets,
+                            after_amount: newTotalAssets + shareDevFund,
                             flow_status: 'IN',
                             description: `${history.package ? history.package.product_name : ''} . 返还共享发展金`,
                         });
-                        newBalance += shareDevFund;
+                        newTotalAssets += shareDevFund;
 
                         await NewChapterPackageEarn.create({
                             user_id: user.id,
@@ -6635,7 +6637,8 @@ class CronJob {
 
                     if (cashflows.length > 0) {
                         await CashFlow.bulkCreate(cashflows, { transaction: t });
-                        userUpdate.balance = newBalance;
+                        // userUpdate.balance = newBalance;
+                        userUpdate.total_assets = newTotalAssets;
                         await user.update(userUpdate, { transaction: t });
                         await history.update(historyUpdate, { transaction: t });
                     }
@@ -6739,7 +6742,7 @@ class CronJob {
             for (const history of histories) {
                 const t = await db.transaction();
                 try {
-                    const user = await User.findByPk(history.user_id, { attributes: ['id', 'balance'], transaction: t });
+                    const user = await User.findByPk(history.user_id, { attributes: ['id', 'balance', 'total_assets'], transaction: t });
                     if (!user) {
                         await t.rollback();
                         continue;
@@ -6793,17 +6796,17 @@ class CronJob {
                         }, { transaction: t });
                     }
 
-                    let newBalance = Number(user.balance) + Number(earnAmount);
+                    let newBalance = Number(user.total_assets) + Number(earnAmount);
                     
                     const cashflows = [
                         {
                             user_id: user.id,
                             relation: user.relation,
-                            wallet_type: 2, // 余额
+                            wallet_type: 3, // 资产宝
                             model: 'SharedHomePackageHistory',
                             type: '共建共同家园计划',
                             amount: earnAmount,
-                            before_amount: user.balance,
+                            before_amount: user.total_assets,
                             after_amount: newBalance,
                             flow_status: 'IN',
                             description: `${history.package ? history.package.product_name : ''} . 收益`,
@@ -6835,7 +6838,7 @@ class CronJob {
                     // }
                     
                     await CashFlow.bulkCreate(cashflows, { transaction: t });
-                    await user.update({ balance: newBalance }, { transaction: t });
+                    await user.update({ total_assets: newBalance }, { transaction: t });
 
                     await t.commit();
                 } catch (error) {
@@ -6871,7 +6874,7 @@ class CronJob {
             for (const history of histories) {
                 const t = await db.transaction();
                 try {
-                    const user = await User.findByPk(history.user_id, { attributes: ['id', 'balance'], transaction: t });
+                    const user = await User.findByPk(history.user_id, { attributes: ['id', 'balance', 'total_assets'], transaction: t });
                     if (!user) {
                         await t.rollback();
                         continue;
@@ -6890,17 +6893,17 @@ class CronJob {
                     await CashFlow.create({
                         user_id: user.id,
                         relation: user.relation,
-                        wallet_type: 2, // 余额
+                        wallet_type: 3, // 资产宝
                         model: 'ConnectivityThemePackageHistory',
                         type: '上合互联互通计划收益',
                         amount: amount,
-                        before_amount: user.balance,
-                        after_amount: Number(user.balance) + amount,
+                        before_amount: user.total_assets,
+                        after_amount: Number(user.total_assets) + amount,
                         flow_status: 'IN',
                         description: `互联互通金: ${history.package ? history.package.product_name : ''}`,
                     }, { transaction: t });
 
-                    await user.increment({ balance: amount }, { transaction: t });
+                    await user.increment({ total_assets: amount }, { transaction: t });
                     const total_released_count = Number(history.total_released_count) + 1;
                     const historyUpdates = { total_released_count: total_released_count };
                     if (total_released_count >= Number(history.period)) {
@@ -6940,40 +6943,42 @@ class CronJob {
 
                 const t = await db.transaction();
                 try {
-                    const user = await User.findByPk(history.user_id, { attributes: ['id', 'relation', 'balance'], transaction: t });
+                    const user = await User.findByPk(history.user_id, { attributes: ['id', 'relation', 'balance', 'total_assets'], transaction: t });
                     if (!user) {
                         await t.rollback();
                         continue;
                     }
 
-                    let beforeBalance = Number(user.balance); 
-                    let afterBalance = Number(user.balance) + Number(history.contribute_amount);
+                    // let beforeBalance = Number(user.balance); 
+                    // let afterBalance = Number(user.balance) + Number(history.contribute_amount);
+                    let beforeTotalAssets = Number(user.total_assets);
+                    let afterTotalAssets = Number(user.total_assets) + Number(history.contribute_amount);
 
                     const cashflows = [
                         {
                             user_id: user.id,
                             relation: user.relation,
-                            wallet_type: 2, // 余额
+                            wallet_type: 3, // 资产宝
                             model: 'StrategyContributionPackageHistory',
                             type: '上合发展战略贡献',
                             amount: Number(history.contribute_amount),
-                            before_amount: beforeBalance,
-                            after_amount: afterBalance,
+                            before_amount: beforeTotalAssets,
+                            after_amount: afterTotalAssets,
                             flow_status: 'IN',
                             description: `发放战略贡献金`,
                         }
                     ];
-                    beforeBalance = afterBalance;
-                    afterBalance = afterBalance + Number(history.price);
+                    beforeTotalAssets = afterTotalAssets;
+                    afterTotalAssets = afterTotalAssets + Number(history.price);
                     cashflows.push({
                         user_id: user.id,
                         relation: user.relation,
-                        wallet_type: 2, // 余额
+                        wallet_type: 3, // 资产宝
                         model: 'StrategyContributionPackageHistory',
                         type: '上合发展战略贡献',
                         amount: Number(history.price),
-                        before_amount: beforeBalance,
-                        after_amount: afterBalance,
+                        before_amount: beforeTotalAssets,
+                        after_amount: afterTotalAssets,
                         flow_status: 'IN',
                         description: `返还申报费`,
                     });
@@ -6999,7 +7004,7 @@ class CronJob {
 
                     await StrategyContributionPackageEarn.bulkCreate(earns, { transaction: t });
                     await CashFlow.bulkCreate(cashflows, { transaction: t });
-                    await user.update({ balance: afterBalance }, { transaction: t });
+                    await user.update({ total_assets: afterTotalAssets }, { transaction: t });
                     await history.update({ is_returned_contribute_amount: true }, { transaction: t });
 
                     await t.commit();
@@ -7015,7 +7020,7 @@ class CronJob {
         }
     }
 
-    // NOT CRON
+    // NOT CRON (Completed)
     RETURN_STRATEGY_CONTRIBUTION_PACKAGE_EARN_ = async () => {
         try {
             const histories = await StrategyContributionPackageHistory.findAll({
@@ -7030,43 +7035,45 @@ class CronJob {
             for (const history of histories) {
                 const t = await db.transaction();
                 try {
-                    const user = await User.findByPk(history.user_id, { attributes: ['id', 'relation', 'balance'], transaction: t });
+                    const user = await User.findByPk(history.user_id, { attributes: ['id', 'relation', 'balance', 'total_assets'], transaction: t });
                     if (!user) {
                         await t.rollback();
                         continue;
                     }
 
                     let beforeBalance = Number(user.balance); 
+                    let beforeTotalAssets = Number(user.total_assets);
                     // if total_paid_count is 3, it means already paid 30%
                     // so pay 30% of contribute_amount accordingly
                     let actualContributeAmount = Number(history.contribute_amount) * (Number(history.total_paid_count) / 10);
                     let afterBalance = Number(user.balance) + actualContributeAmount;
+                    let afterTotalAssets = Number(user.total_assets) + actualContributeAmount;
 
                     const cashflows = [
                         {
                             user_id: user.id,
                             relation: user.relation,
-                            wallet_type: 2, // 余额
+                            wallet_type: 3, // 资产宝
                             model: 'StrategyContributionPackageHistory',
                             type: '上合发展战略贡献',
                             amount: actualContributeAmount,
-                            before_amount: beforeBalance,
-                            after_amount: afterBalance,
+                            before_amount: beforeTotalAssets,
+                            after_amount: afterTotalAssets,
                             flow_status: 'IN',
                             description: `发放战略贡献金 - ${history.total_paid_count * 10}%`,
                         }
                     ];
-                    beforeBalance = afterBalance;
-                    afterBalance = afterBalance + Number(history.price);
+                    beforeTotalAssets = afterTotalAssets;
+                    afterTotalAssets = afterTotalAssets + Number(history.price);
                     cashflows.push({
                         user_id: user.id,
                         relation: user.relation,
-                        wallet_type: 2, // 余额
+                        wallet_type: 3, // 资产宝
                         model: 'StrategyContributionPackageHistory',
                         type: '上合发展战略贡献',
                         amount: Number(history.price),
-                        before_amount: beforeBalance,
-                        after_amount: afterBalance,
+                        before_amount: beforeTotalAssets,
+                        after_amount: afterTotalAssets,
                         flow_status: 'IN',
                         description: `返还申报费`,
                     });
@@ -7092,7 +7099,7 @@ class CronJob {
 
                     await StrategyContributionPackageEarn.bulkCreate(earns, { transaction: t });
                     await CashFlow.bulkCreate(cashflows, { transaction: t });
-                    await user.update({ balance: afterBalance }, { transaction: t });
+                    await user.update({ total_assets: afterTotalAssets }, { transaction: t });
                     await history.update({ 
                         is_returned_contribute_amount: true, 
                         remark: `发放战略贡献金 - ${history.total_paid_count * 10}%` 
@@ -7129,7 +7136,7 @@ class CronJob {
             for (const history of histories) {
                 const t = await db.transaction();
                 try {
-                    const user = await User.findByPk(history.user_id, { attributes: ['id', 'relation', 'balance'], transaction: t, lock: t.LOCK.UPDATE });
+                    const user = await User.findByPk(history.user_id, { attributes: ['id', 'relation', 'balance', 'total_assets'], transaction: t, lock: t.LOCK.UPDATE });
                     if (!user) {
                         await t.rollback();
                         continue;
@@ -7143,11 +7150,13 @@ class CronJob {
                     }
                     const alreadyPaidCount = alreadyPaidPercentage / 10;
 
-                    let beforeBalance = Number(user.balance); 
+                    // let beforeBalance = Number(user.balance); 
                     // if total_paid_count is 3, it means already paid 30%
                     // so pay 30% of contribute_amount accordingly
                     let actualContributeAmount = Number(history.contribute_amount) * (Number(history.total_paid_count) - alreadyPaidCount) / 10;
-                    let afterBalance = Number(user.balance) + actualContributeAmount;
+                    // let afterBalance = Number(user.balance) + actualContributeAmount;
+                    let beforeTotalAssets = Number(user.total_assets);
+                    let afterTotalAssets = beforeTotalAssets + actualContributeAmount;
 
                     if (actualContributeAmount <= 0) {
                         await t.rollback();
@@ -7158,12 +7167,12 @@ class CronJob {
                         {
                             user_id: user.id,
                             relation: user.relation,
-                            wallet_type: 2, // 余额
+                            wallet_type: 3, // 资产宝
                             model: 'StrategyContributionPackageHistory',
                             type: '上合发展战略贡献',
                             amount: actualContributeAmount,
-                            before_amount: beforeBalance,
-                            after_amount: afterBalance,
+                            before_amount: beforeTotalAssets,
+                            after_amount: afterTotalAssets,
                             flow_status: 'IN',
                             description: `发放战略贡献金 - ${(history.total_paid_count - alreadyPaidCount) * 10}%`,
                         }
@@ -7182,7 +7191,7 @@ class CronJob {
 
                     await StrategyContributionPackageEarn.bulkCreate(earns, { transaction: t });
                     await CashFlow.bulkCreate(cashflows, { transaction: t });
-                    await user.update({ balance: afterBalance }, { transaction: t });
+                    await user.update({ total_assets: afterTotalAssets }, { transaction: t });
 
                     const is_finished = history.total_paid_count * 10 === 100;
                     await history.update({ 
@@ -7356,25 +7365,25 @@ class CronJob {
             for (const history of histories) {
                 const t = await db.transaction();
                 try {
-                    const user = await User.findByPk(history.user_id, { attributes: ['id', 'relation', 'balance'], transaction: t });
+                    const user = await User.findByPk(history.user_id, { attributes: ['id', 'relation', 'balance', 'total_assets'], transaction: t });
                     if (!user) {
                         await t.rollback();
                         continue;
                     }
 
-                    let beforeBalance = Number(user.balance);
-                    let afterBalance = beforeBalance + Number(history.trade_allowance);
+                    let beforeTotalAssets = Number(user.total_assets);
+                    let afterTotalAssets = beforeTotalAssets + Number(history.trade_allowance);
 
                     const cashflows = [
                         {
                             relation: user.relation,
                             user_id: user.id,
-                            wallet_type: 2,
+                            wallet_type: 3,
                             model: 'EconomicTradePackageHistory',
                             type: `多边经贸合作措施计划`,
                             amount: history.trade_allowance,
-                            before_amount: beforeBalance,
-                            after_amount: afterBalance,
+                            before_amount: beforeTotalAssets,
+                            after_amount: afterTotalAssets,
                             flow_status: 'IN',
                             description: `发放多边经贸金`
                         }
@@ -7391,17 +7400,17 @@ class CronJob {
                     ]
 
                     if (!history.is_returned_price) {
-                        beforeBalance = afterBalance;
-                        afterBalance = beforeBalance + Number(history.price);
+                        beforeTotalAssets = afterTotalAssets;
+                        afterTotalAssets = beforeTotalAssets + Number(history.price);
                         cashflows.push({
                             relation: user.relation,
                             user_id: user.id,
-                            wallet_type: 2,
+                            wallet_type: 3,
                             model: 'EconomicTradePackageHistory',
                             type: `购买多边经贸合作措施计划`,
                             amount: history.price,
-                            before_amount: beforeBalance,
-                            after_amount: afterBalance,
+                            before_amount: beforeTotalAssets,
+                            after_amount: afterTotalAssets,
                             flow_status: 'IN',
                             description: `发放申购费`
                         });
@@ -7417,7 +7426,7 @@ class CronJob {
                     
                     await CashFlow.bulkCreate(cashflows, { transaction: t });
                     await EconomicTradePackageEarn.bulkCreate(earns, { transaction: t });
-                    await user.update({ balance: afterBalance }, { transaction: t });
+                    await user.update({ total_assets: afterTotalAssets }, { transaction: t });
 
                     const updateData = {
                         total_released_count: history.total_released_count + 1,
@@ -7433,7 +7442,7 @@ class CronJob {
 
                     await t.commit();
 
-                    commonLogger(`Processed economic trade package history for user ${user.id}, history ${history.id}, beforeBalance ${beforeBalance}, afterBalance ${afterBalance}`);
+                    commonLogger(`Processed economic trade package history for user ${user.id}, history ${history.id}, beforeTotalAssets ${beforeTotalAssets}, afterTotalAssets ${afterTotalAssets}`);
                 } catch (error) {
                     errLogger(`[RETURN_ECONOMIC_TRADE_PACKAGE_EARN]: ${error.stack}`);
                     await t.rollback();
@@ -7454,24 +7463,26 @@ class CronJob {
             for (const history of histories) {
                 const t = await db.transaction();
                 try {
-                    const user = await User.findByPk(history.user_id, { attributes: ['id', 'relation', 'balance'], transaction: t });
+                    const user = await User.findByPk(history.user_id, { attributes: ['id', 'relation', 'balance', 'total_assets'], transaction: t });
                     if (!user) {
                         await t.rollback();
                         continue;
                     }
 
-                    const beforeBalance = user.balance;
-                    const afterBalance = beforeBalance + Number(history.annual_allowance);
+                    // const beforeBalance = user.balance;
+                    // const afterBalance = beforeBalance + Number(history.annual_allowance);
+                    const beforeTotalAssets = user.total_assets;
+                    const afterTotalAssets = beforeTotalAssets + Number(history.annual_allowance);
 
                     await CashFlow.create({
                         relation: user.relation,
                         user_id: user.id,
-                        wallet_type: 2,
+                        wallet_type: 3,
                         model: 'EconomicTradePackageHistory',
                         type: `多边经贸合作措施计划`,
                         amount: history.annual_allowance,
-                        before_amount: beforeBalance,
-                        after_amount: afterBalance,
+                        before_amount: beforeTotalAssets,
+                        after_amount: afterTotalAssets,
                         flow_status: 'IN',
                         description: `发放年度补助金`
                     }, { transaction: t });
@@ -7485,10 +7496,10 @@ class CronJob {
                         type: 3, // '年度补助金'
                     }, { transaction: t });
 
-                    await user.update({ balance: afterBalance }, { transaction: t });
+                    await user.update({ total_assets: afterTotalAssets }, { transaction: t });
                     await history.update({ is_returned_annual_allowance: true }, { transaction: t });
 
-                    commonLogger(`Processed economic trade package annual earn for user ${user.id}, history ${history.id}, beforeBalance ${beforeBalance}, afterBalance ${afterBalance}`);
+                    commonLogger(`Processed economic trade package annual earn for user ${user.id}, history ${history.id}, beforeTotalAssets ${beforeTotalAssets}, afterTotalAssets ${afterTotalAssets}`);
                     await t.commit();
                 } catch (error) {
                     errLogger(`[RETURN_ECONOMIC_TRADE_PACKAGE_ANNUAL_EARN]: ${error.stack}`);
@@ -7525,14 +7536,16 @@ class CronJob {
 
                 const t = await db.transaction();
                 try {
-                    const user = await User.findByPk(history.user_id, { attributes: ['id', 'relation', 'balance'], transaction: t });
+                    const user = await User.findByPk(history.user_id, { attributes: ['id', 'relation', 'balance', 'total_assets'], transaction: t });
                     if (!user) {
                         await t.rollback();
                         continue;
                     }
 
-                    const beforeBalance = Number(user.balance);
-                    const afterBalance = beforeBalance + Number(history.investment_amount);
+                    // const beforeBalance = Number(user.balance);
+                    // const afterBalance = beforeBalance + Number(history.investment_amount);
+                    const beforeTotalAssets = Number(user.total_assets);
+                    const afterTotalAssets = beforeTotalAssets + Number(history.investment_amount);
                     await ConnectivityThemePackageEarn.create({
                         relation: user.relation,
                         user_id: user.id,
@@ -7545,17 +7558,17 @@ class CronJob {
                     await CashFlow.create({
                         user_id: user.id,
                         relation: user.relation,
-                        wallet_type: 2, // 余额
+                        wallet_type: 3, // 总资产
                         model: 'ConnectivityThemePackageHistory',
                         type: '上合互联互通计划收益',
                         amount: history.investment_amount,
-                        before_amount: beforeBalance,
-                        after_amount: afterBalance,
+                        before_amount: beforeTotalAssets,
+                        after_amount: afterTotalAssets,
                         flow_status: 'IN',
                         description: `优质投资金: ${history.package ? history.package.product_name : ''}`,
                     }, { transaction: t });
 
-                    await user.update({ balance: afterBalance }, { transaction: t });
+                    await user.update({ total_assets: afterTotalAssets }, { transaction: t });
                     await history.update({ is_returned_investment_amount: true }, { transaction: t });
 
                     await t.commit();
@@ -7588,7 +7601,7 @@ class CronJob {
             for (const history of histories) {
                 const t = await db.transaction();
                 try {
-                    const user = await User.findByPk(history.user_id, { attributes: ['id', 'balance'], transaction: t });
+                    const user = await User.findByPk(history.user_id, { attributes: ['id', 'balance', 'total_assets'], transaction: t });
                     if (!user) {
                         await t.rollback();
                         continue;
@@ -7596,23 +7609,23 @@ class CronJob {
 
                     const reductionAmount = Number(history.reduction_amount);
                     const originPrice = Number(history.price);
-                    let beforeBalance = Number(user.balance);
-                    let afterBalance = 0;
+                    let beforeTotalAssets = Number(user.total_assets);
+                    let afterTotalAssets = 0;
 
                     const cashflows = [];
                     const earns = [];
                     const historyUpdate = {};
                     if (!history.is_returned_price) {
-                        afterBalance = beforeBalance + originPrice;
+                        afterTotalAssets = beforeTotalAssets + originPrice;
                         cashflows.push({
                             relation: history.relation,
                             user_id: user.id,
-                            wallet_type: 2, // 余额
+                            wallet_type: 3, // 总资产
                             model: 'PovertyReductionPackageHistory',
                             type: '上合组织减贫问题',
                             amount: originPrice,
-                            before_amount: beforeBalance,
-                            after_amount: afterBalance,
+                            before_amount: beforeTotalAssets,
+                            after_amount: afterTotalAssets,
                             flow_status: 'IN',
                             description: `返还申报费 . ${history?.package?.product_name}`,
                         });
@@ -7624,20 +7637,20 @@ class CronJob {
                             amount: originPrice,
                             type: 1
                         });
-                        beforeBalance = afterBalance;
+                        beforeTotalAssets = afterTotalAssets;
                         historyUpdate.is_returned_price = 1;
                     }
 
-                    afterBalance = beforeBalance + reductionAmount;
+                    afterTotalAssets = beforeTotalAssets + reductionAmount;
                     cashflows.push({
                         relation: history.relation,
                         user_id: user.id,
-                        wallet_type: 2, // 余额
+                        wallet_type: 3, // 总资产
                         model: 'PovertyReductionPackageHistory',
                         type: '上合组织减贫问题',
                         amount: reductionAmount,
-                        before_amount: beforeBalance,
-                        after_amount: afterBalance,
+                        before_amount: beforeTotalAssets,
+                        after_amount: afterTotalAssets,
                         flow_status: 'IN',
                         description: `发放上合减贫金 . ${history?.package?.product_name}`,
                     });
@@ -7658,7 +7671,7 @@ class CronJob {
                     await PovertyReductionPackageEarn.bulkCreate(earns, {transaction: t});
                     await CashFlow.bulkCreate(cashflows, {transaction: t});
                     await history.update(historyUpdate, {transaction: t});
-                    await user.update({ balance: afterBalance }, {transaction: t});
+                    await user.update({ total_assets: afterTotalAssets }, {transaction: t});
 
                     await t.commit();
 
@@ -7702,7 +7715,7 @@ class CronJob {
                 const t = await db.transaction();
                 try {
                     const user = await User.findByPk(history.user_id, { 
-                        attributes: ['id', 'relation', 'balance'], 
+                        attributes: ['id', 'relation', 'balance', 'total_assets'], 
                         lock: t.LOCK.UPDATE,
                         transaction: t 
                     });
@@ -7725,18 +7738,18 @@ class CronJob {
                     await CashFlow.create({
                         user_id: history.user_id,
                         relation: user.relation,
-                        wallet_type: 2, // 余额
+                        wallet_type: 3, // 总资产
                         model: 'AccountSecurityVerificationPaidHistory',
                         type: '账户安全核查',
                         amount: amount,
-                        before_amount: user.balance,
-                        after_amount: Number(user.balance) + amount,
+                        before_amount: user.total_assets,
+                        after_amount: Number(user.total_assets) + amount,
                         flow_status: 'IN',
                         description: '返还核查费用'
                     }, { transaction: t });
 
                     await paidHistory.update({ is_returned_amount: true }, { transaction: t });
-                    await user.increment({ balance: amount }, { transaction: t });
+                    await user.increment({ total_assets: amount }, { transaction: t });
                     await history.update({ verify_status: 1 }, { transaction: t });
                     await this.redisHelper.deleteKey(`account_security_verification_history_${history.user_id}`);
 
