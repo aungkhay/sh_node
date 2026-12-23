@@ -1,5 +1,5 @@
 const cron = require('node-cron');
-const { AuthorizeLetterHistory, User, Rank, UserKYC, db, Allowance, Config, Transfer, Interest, GoldPrice, RewardType, RewardRecord, GoldInterest, TempMasonicFundHistory, MasonicFundHistory, MasonicFund, UserSpringFestivalCheckInLog, UserSpringFestivalCheckIn, SpringWhiteList, Deposit, GoldPackageHistory, UserRankPoint, Withdraw, GoldPackageReturn, GoldPackageBonuses, GoldCouponTemp, AdminLog, BalanceTransfer, MasonicPackageBonuses, FederalReserveGoldPackageHistory, FederalReserveGoldPackageEarn, PolicyPackageHistory, PolicyPackageEarn, CashFlow, PolicyPackage, UserLog, PaymentMethod, WithdrawMerchant, WithdrawMerchantChannel, ShanghaiCooperationHistory, ShanghaiCooperationEarn, Meeting, AttendedMeeting, GoldAppreciationPackageHistory, GoldAppreciationPackageEarn, GoldAppreciationPackageBonuses, ShanghaiCooperationBonuses, PolicyPackageBonuses, FederalReserveGoldPackage, ShanghaiCooperation, GoldAppreciationPackage, PersonalReservePackageHistory, PersonalReservePackageEarn, AssetEarnHistory, AssetDistributionPackageHistory, AssetDistributionPackageEarn, AssetEarnPackageHistory, AssetEarnPackageEarn, AssetDailyReleasePackageHistory, AssetDailyReleasePackageEarn, AssetDistributionGroupHistory, SCOInterbankPackageHistory, ApprovalFundPackage, ApprovalFundPackageHistory, AllocationAuthPackageHistory, SharingPlanPackageHistory, SharingPlanPackage, SharingPlanPackageEarn, NewChapterPackageHistory, NewChapterPackage, NewChapterPackageEarn, SharedHomePackageHistory, SharedHomePackage, SharedHomePackageEarn, ConnectivityThemePackageHistory, ConnectivityThemePackage, ConnectivityThemePackageEarn, StrategyContributionPackageHistory, StrategyContributionPackageEarn, EconomicTradePackageEarn, EconomicTradePackageHistory, PovertyReductionPackageHistory, PovertyReductionPackage, PovertyReductionPackageEarn, AccountSecurityVerificationHistory, AccountSecurityVerificationPaidHistory, StrategyContributionPackage } = require('../models');
+const { AuthorizeLetterHistory, User, Rank, UserKYC, db, Allowance, Config, Transfer, Interest, GoldPrice, RewardType, RewardRecord, GoldInterest, TempMasonicFundHistory, MasonicFundHistory, MasonicFund, UserSpringFestivalCheckInLog, UserSpringFestivalCheckIn, SpringWhiteList, Deposit, GoldPackageHistory, UserRankPoint, Withdraw, GoldPackageReturn, GoldPackageBonuses, GoldCouponTemp, AdminLog, BalanceTransfer, MasonicPackageBonuses, FederalReserveGoldPackageHistory, FederalReserveGoldPackageEarn, PolicyPackageHistory, PolicyPackageEarn, CashFlow, PolicyPackage, UserLog, PaymentMethod, WithdrawMerchant, WithdrawMerchantChannel, ShanghaiCooperationHistory, ShanghaiCooperationEarn, Meeting, AttendedMeeting, GoldAppreciationPackageHistory, GoldAppreciationPackageEarn, GoldAppreciationPackageBonuses, ShanghaiCooperationBonuses, PolicyPackageBonuses, FederalReserveGoldPackage, ShanghaiCooperation, GoldAppreciationPackage, PersonalReservePackageHistory, PersonalReservePackageEarn, AssetEarnHistory, AssetDistributionPackageHistory, AssetDistributionPackageEarn, AssetEarnPackageHistory, AssetEarnPackageEarn, AssetDailyReleasePackageHistory, AssetDailyReleasePackageEarn, AssetDistributionGroupHistory, SCOInterbankPackageHistory, ApprovalFundPackage, ApprovalFundPackageHistory, AllocationAuthPackageHistory, SharingPlanPackageHistory, SharingPlanPackage, SharingPlanPackageEarn, NewChapterPackageHistory, NewChapterPackage, NewChapterPackageEarn, SharedHomePackageHistory, SharedHomePackage, SharedHomePackageEarn, ConnectivityThemePackageHistory, ConnectivityThemePackage, ConnectivityThemePackageEarn, StrategyContributionPackageHistory, StrategyContributionPackageEarn, EconomicTradePackageEarn, EconomicTradePackageHistory, PovertyReductionPackageHistory, PovertyReductionPackage, PovertyReductionPackageEarn, AccountSecurityVerificationHistory, AccountSecurityVerificationPaidHistory, StrategyContributionPackage, BonusSharedPackageHistory } = require('../models');
 const { Op, fn, col, literal, or, where, QueryTypes  } = require('sequelize');
 const { commonLogger, errLogger, moneyTrackLogger } = require('../helpers/Logger');
 const Decimal = require('decimal.js');
@@ -124,6 +124,8 @@ class CronJob {
         cron.schedule('0 4 1 * *', this.RETURN_POVERTY_REDUCTION_PACKAGE_EARN).start();
 
         cron.schedule('5 0 * * *', this.RETURN_CONNECTIVITY_INVESTMENT_AMOUNT).start(); // once/10 days
+
+        cron.schedule('10 4 * * *', this.GIVE_SHARED_BONUS_PACKAGE).start();
         
         // Check if there are any pending account security verification processes every minute
         cron.schedule('*/1 * * * *', this.CHECK_ACCOUNT_SECURITY_VERIFICATION_APPROVED).start();
@@ -7754,6 +7756,65 @@ class CronJob {
         } catch (error) {
             errLogger(`[CHECK_ACCOUNT_SECURITY_VERIFICATION_APPROVED]: ${error.stack}`);
             await this.redisHelper.deleteKey(`account_security_verification_is_processing`);
+        }
+    }
+
+    GIVE_SHARED_BONUS_PACKAGE = async () => {
+        try {
+            const today = moment().format('YYYY-MM-DD');
+            const histories = await BonusSharedPackageHistory.findAll({
+                where: {
+                    release_shared_amount_date: {
+                        [Op.between]: [`${today} 00:00:00`, `${today} 23:59:59`]
+                    },
+                    is_returned_shared_bonus: 0
+                },
+                order: [['user_id', 'ASC']],
+            });
+
+            for (const history of histories) {
+                const t = await sequelize.transaction();
+                try {
+                    const user = await User.findByPk(history.user_id, { attributes: ['id', 'relation', 'balance'], transaction: t });
+                    if (!user) {
+                        await t.rollback();
+                        continue;
+                    }
+
+                    const amount = Number(history.shared_bonus);
+                    if (amount <= 0) {
+                        await t.rollback();
+                        continue;
+                    }
+                    const beforeAmount = Number(user.balance);
+                    const afterAmount = beforeAmount + amount;
+                    
+                    await CashFlow.create({
+                        relation: user.relation,
+                        user_id: history.user_id,
+                        wallet_type: 1,
+                        model: 'BonusSharedPackageEarn',
+                        type: '共享组织红利金',
+                        amount,
+                        before_amount: beforeAmount,
+                        after_amount: afterAmount,
+                        flow_status: 'IN',
+                        description: '发放共享组织红利金',
+                    }, { transaction: t });
+
+                    await user.update({ balance: afterAmount }, { transaction: t });
+                    await history.update({ is_returned_shared_bonus: 1 }, { transaction: t });
+
+                    await t.commit();
+
+                    console.log(`[GIVE_SHARED_BONUS_PACKAGE]: user_id=${history.user_id}, amount=${amount}`);
+                } catch (error) {
+                    await t.rollback();
+                    throw error;
+                }
+            }
+        } catch (error) {
+            errLogger(`[GIVE_SHARED_BONUS_PACKAGE]: ${error.stack}`);
         }
     }
 
