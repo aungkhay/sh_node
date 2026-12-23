@@ -1,5 +1,5 @@
 const cron = require('node-cron');
-const { AuthorizeLetterHistory, User, Rank, UserKYC, db, Allowance, Config, Transfer, Interest, GoldPrice, RewardType, RewardRecord, GoldInterest, TempMasonicFundHistory, MasonicFundHistory, MasonicFund, UserSpringFestivalCheckInLog, UserSpringFestivalCheckIn, SpringWhiteList, Deposit, GoldPackageHistory, UserRankPoint, Withdraw, GoldPackageReturn, GoldPackageBonuses, GoldCouponTemp, AdminLog, BalanceTransfer, MasonicPackageBonuses, FederalReserveGoldPackageHistory, FederalReserveGoldPackageEarn, PolicyPackageHistory, PolicyPackageEarn, CashFlow, PolicyPackage, UserLog, PaymentMethod, WithdrawMerchant, WithdrawMerchantChannel, ShanghaiCooperationHistory, ShanghaiCooperationEarn, Meeting, AttendedMeeting, GoldAppreciationPackageHistory, GoldAppreciationPackageEarn, GoldAppreciationPackageBonuses, ShanghaiCooperationBonuses, PolicyPackageBonuses, FederalReserveGoldPackage, ShanghaiCooperation, GoldAppreciationPackage, PersonalReservePackageHistory, PersonalReservePackageEarn, AssetEarnHistory, AssetDistributionPackageHistory, AssetDistributionPackageEarn, AssetEarnPackageHistory, AssetEarnPackageEarn, AssetDailyReleasePackageHistory, AssetDailyReleasePackageEarn, AssetDistributionGroupHistory, SCOInterbankPackageHistory, ApprovalFundPackage, ApprovalFundPackageHistory, AllocationAuthPackageHistory, SharingPlanPackageHistory, SharingPlanPackage, SharingPlanPackageEarn, NewChapterPackageHistory, NewChapterPackage, NewChapterPackageEarn, SharedHomePackageHistory, SharedHomePackage, SharedHomePackageEarn, ConnectivityThemePackageHistory, ConnectivityThemePackage, ConnectivityThemePackageEarn, StrategyContributionPackageHistory, StrategyContributionPackageEarn, EconomicTradePackageEarn, EconomicTradePackageHistory, PovertyReductionPackageHistory, PovertyReductionPackage, PovertyReductionPackageEarn, AccountSecurityVerificationHistory, AccountSecurityVerificationPaidHistory, StrategyContributionPackage, BonusSharedPackageHistory } = require('../models');
+const { AuthorizeLetterHistory, User, Rank, UserKYC, db, Allowance, Config, Transfer, Interest, GoldPrice, RewardType, RewardRecord, GoldInterest, TempMasonicFundHistory, MasonicFundHistory, MasonicFund, UserSpringFestivalCheckInLog, UserSpringFestivalCheckIn, SpringWhiteList, Deposit, GoldPackageHistory, UserRankPoint, Withdraw, GoldPackageReturn, GoldPackageBonuses, GoldCouponTemp, AdminLog, BalanceTransfer, MasonicPackageBonuses, FederalReserveGoldPackageHistory, FederalReserveGoldPackageEarn, PolicyPackageHistory, PolicyPackageEarn, CashFlow, PolicyPackage, UserLog, PaymentMethod, WithdrawMerchant, WithdrawMerchantChannel, ShanghaiCooperationHistory, ShanghaiCooperationEarn, Meeting, AttendedMeeting, GoldAppreciationPackageHistory, GoldAppreciationPackageEarn, GoldAppreciationPackageBonuses, ShanghaiCooperationBonuses, PolicyPackageBonuses, FederalReserveGoldPackage, ShanghaiCooperation, GoldAppreciationPackage, PersonalReservePackageHistory, PersonalReservePackageEarn, AssetEarnHistory, AssetDistributionPackageHistory, AssetDistributionPackageEarn, AssetEarnPackageHistory, AssetEarnPackageEarn, AssetDailyReleasePackageHistory, AssetDailyReleasePackageEarn, AssetDistributionGroupHistory, SCOInterbankPackageHistory, ApprovalFundPackage, ApprovalFundPackageHistory, AllocationAuthPackageHistory, SharingPlanPackageHistory, SharingPlanPackage, SharingPlanPackageEarn, NewChapterPackageHistory, NewChapterPackage, NewChapterPackageEarn, SharedHomePackageHistory, SharedHomePackage, SharedHomePackageEarn, ConnectivityThemePackageHistory, ConnectivityThemePackage, ConnectivityThemePackageEarn, StrategyContributionPackageHistory, StrategyContributionPackageEarn, EconomicTradePackageEarn, EconomicTradePackageHistory, PovertyReductionPackageHistory, PovertyReductionPackage, PovertyReductionPackageEarn, AccountSecurityVerificationHistory, AccountSecurityVerificationPaidHistory, StrategyContributionPackage, BonusSharedPackageHistory, ExecutionDisburmentPackageHistory } = require('../models');
 const { Op, fn, col, literal, or, where, QueryTypes  } = require('sequelize');
 const { commonLogger, errLogger, moneyTrackLogger } = require('../helpers/Logger');
 const Decimal = require('decimal.js');
@@ -7773,9 +7773,13 @@ class CronJob {
             });
 
             for (const history of histories) {
-                const t = await sequelize.transaction();
+                const t = await db.transaction();
                 try {
-                    const user = await User.findByPk(history.user_id, { attributes: ['id', 'relation', 'balance'], transaction: t });
+                    const user = await User.findByPk(history.user_id, { 
+                        attributes: ['id', 'relation', 'balance'], 
+                        transaction: t,
+                        lock: t.LOCK.UPDATE,
+                    });
                     if (!user) {
                         await t.rollback();
                         continue;
@@ -9253,20 +9257,20 @@ class CronJob {
                         before_amount: beforeBalance,
                         after_amount: 0,
                         flow_status: 'OUT',
-                        description: '余额转入总资产',
+                        description: '余额转入资产宝',
                     }, { transaction: t });
 
                     await CashFlow.create({
                         user_id: user.id,
                         relation: user.relation,
-                        wallet_type: 3, // 余额宝
+                        wallet_type: 3, // 资产宝
                         model: 'User',
                         type: '余额转入总资产',
                         amount: beforeBalance,
                         before_amount: beforeTotalAssets,
                         after_amount: afterTotalAssets,
                         flow_status: 'IN',
-                        description: '余额转入总资产',
+                        description: '余额转入资产宝',
                     }, { transaction: t });
 
                     await User.update(
@@ -9285,6 +9289,70 @@ class CronJob {
         } catch (error) {
             console.error('[MOVE_BALANCE_TO_TOTAL_ASSETS] Failed:', error);
             errLogger(`[MOVE_BALANCE_TO_TOTAL_ASSETS]: ${error.stack}`);
+        }
+    }
+
+    // NOT CRON
+    MOVE_DISBURMENT_AMOUNT_TO_TOTAL_ASSETS = async () => {
+        try {
+            const history = await ExecutionDisburmentPackageHistory.findAll({
+                where: {
+                    disburment_amount: { [Op.gt]: 0 },
+                    is_finished: 0
+                },
+                useMaster: true
+            });
+            for (const item of history) {
+                const t = await db.transaction();
+                try {
+                    const user = await User.findByPk(item.user_id, {
+                        attributes: ['id', 'relation', 'total_assets'],
+                        transaction: t,
+                        lock: t.LOCK.UPDATE
+                    });
+                    if (!user) {
+                        await t.rollback();
+                        continue;
+                    }
+
+                    const amount = Number(item.disburment_amount);
+                    const beforeTotalAssets = Number(user.total_assets);
+                    const afterTotalAssets = beforeTotalAssets + amount;
+
+                    await CashFlow.create({
+                        user_id: user.id,
+                        relation: user.relation,
+                        wallet_type: 3, // 资产宝
+                        model: 'User',
+                        type: '执行发放方案',
+                        amount: amount,
+                        before_amount: beforeTotalAssets,
+                        after_amount: afterTotalAssets,
+                        flow_status: 'IN',
+                        description: '执行发放金额转入资产宝',
+                    }, { transaction: t });
+
+                    await User.update(
+                        { total_assets: afterTotalAssets },
+                        { where: { id: user.id }, transaction: t }
+                    );
+
+                    await ExecutionDisburmentPackageHistory.update(
+                        { is_finished: 1, remark: '执行发放金额转入资产宝' },
+                        { where: { id: item.id }, transaction: t }
+                    );
+
+                    await t.commit();
+
+                    console.log(`[MOVE_DISBURMENT_AMOUNT_TO_TOTAL_ASSETS] User ${user.id} disburment amount ${amount} transferred to 资产宝`);
+                } catch (error) {
+                    await t.rollback();
+                    throw error;
+                }
+            }
+        } catch (error) {
+            console.error('[MOVE_DISBURMENT_AMOUNT_TO_TOTAL_ASSETS] Failed:', error);
+            errLogger(`[MOVE_DISBURMENT_AMOUNT_TO_TOTAL_ASSETS]: ${error.stack}`);
         }
     }
 }

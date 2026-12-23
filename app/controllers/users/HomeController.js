@@ -20824,11 +20824,11 @@ class Controller {
                 const now = moment();
                 if (now.isBefore(moment(start, 'YYYY/MM/DD HH:mm:ss'))) {
                     await this.redisHelper.deleteKey(PROCESSING_KEY);
-                    return MyResponse(res, this.ResCode.BAD_REQUEST.code, false, ` 多边经贸合作措施计划购买时间未到，预计在${moment(start, 'YYYY/MM/DD HH:mm:ss').format('YYYY年MM月DD日HH时mm分ss秒')}开放`, {});
+                    return MyResponse(res, this.ResCode.BAD_REQUEST.code, false, `共享组织红利金购买时间未到，预计在${moment(start, 'YYYY/MM/DD HH:mm:ss').format('YYYY年MM月DD日HH时mm分ss秒')}开放`, {});
                 }                 
                 if (now.isAfter(moment(end, 'YYYY/MM/DD HH:mm:ss'))) {
                     await this.redisHelper.deleteKey(PROCESSING_KEY);
-                    return MyResponse(res, this.ResCode.BAD_REQUEST.code, false, ` 多边经贸合作措施计划购买时间已结束，结束时间为${moment(end, 'YYYY/MM/DD HH:mm:ss').format('YYYY年MM月DD日HH时mm分ss秒')}`, {});
+                    return MyResponse(res, this.ResCode.BAD_REQUEST.code, false, `共享组织红利金购买时间已结束，结束时间为${moment(end, 'YYYY/MM/DD HH:mm:ss').format('YYYY年MM月DD日HH时mm分ss秒')}`, {});
                 }
             }
             
