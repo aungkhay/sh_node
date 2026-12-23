@@ -9226,6 +9226,67 @@ class CronJob {
             errLogger(`[PAID_CONNECTIVITY_THEME_PRICE]: ${error.stack}`);
         }
     }
+
+    // NOT CRON
+    MOVE_BALANCE_TO_TOTAL_ASSETS = async () => {
+        try {
+            const users = await User.findAll({
+                where: { balance: { [Op.gt]: 0 } },
+                attributes: ['id', 'total_assets', 'relation', 'balance'],
+                order: [['id', 'ASC']]
+            });
+
+            for (const user of users) {
+                const t = await db.transaction();
+                try {
+                    const beforeBalance = Number(user.balance);
+                    const beforeTotalAssets = Number(user.total_assets);
+                    const afterTotalAssets = beforeTotalAssets + beforeBalance;
+
+                    await CashFlow.create({
+                        user_id: user.id,
+                        relation: user.relation,
+                        wallet_type: 2, // 余额
+                        model: 'User',
+                        type: '余额转入总资产',
+                        amount: beforeBalance,
+                        before_amount: beforeBalance,
+                        after_amount: 0,
+                        flow_status: 'OUT',
+                        description: '余额转入总资产',
+                    }, { transaction: t });
+
+                    await CashFlow.create({
+                        user_id: user.id,
+                        relation: user.relation,
+                        wallet_type: 3, // 余额宝
+                        model: 'User',
+                        type: '余额转入总资产',
+                        amount: beforeBalance,
+                        before_amount: beforeTotalAssets,
+                        after_amount: afterTotalAssets,
+                        flow_status: 'IN',
+                        description: '余额转入总资产',
+                    }, { transaction: t });
+
+                    await User.update(
+                        { balance: 0, total_assets: afterTotalAssets },
+                        { where: { id: user.id }, transaction: t }
+                    );
+
+                    await t.commit();
+
+                    console.log(`[MOVE_BALANCE_TO_TOTAL_ASSETS] User ${user.id}: ${beforeBalance} -> ${afterTotalAssets}`);
+                } catch (error) {
+                    await t.rollback();
+                    throw error;
+                }
+            }
+        } catch (error) {
+            console.error('[MOVE_BALANCE_TO_TOTAL_ASSETS] Failed:', error);
+            errLogger(`[MOVE_BALANCE_TO_TOTAL_ASSETS]: ${error.stack}`);
+        }
+    }
 }
 
 module.exports = CronJob;
