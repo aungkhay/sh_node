@@ -7796,7 +7796,7 @@ class CronJob {
                     await CashFlow.create({
                         relation: user.relation,
                         user_id: history.user_id,
-                        wallet_type: 1,
+                        wallet_type: 2,
                         model: 'BonusSharedPackageEarn',
                         type: '共享组织红利金',
                         amount,
@@ -9298,7 +9298,10 @@ class CronJob {
             const history = await ExecutionDisburmentPackageHistory.findAll({
                 where: {
                     disburment_amount: { [Op.gt]: 0 },
-                    is_finished: 0
+                    is_finished: 0,
+                    remark: {
+                        [Op.ne]: '执行发放金额转入资产宝'
+                    },
                 },
                 useMaster: true
             });
@@ -9338,7 +9341,7 @@ class CronJob {
                     );
 
                     await ExecutionDisburmentPackageHistory.update(
-                        { is_finished: 1, remark: '执行发放金额转入资产宝' },
+                        { remark: '执行发放金额转入资产宝' },
                         { where: { id: item.id }, transaction: t }
                     );
 
@@ -9347,7 +9350,7 @@ class CronJob {
                     console.log(`[MOVE_DISBURMENT_AMOUNT_TO_TOTAL_ASSETS] User ${user.id} disburment amount ${amount} transferred to 资产宝`);
                 } catch (error) {
                     await t.rollback();
-                    throw error;
+                    console.error('[MOVE_DISBURMENT_AMOUNT_TO_TOTAL_ASSETS] Failed:', error);
                 }
             }
         } catch (error) {
