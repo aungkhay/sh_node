@@ -9265,7 +9265,7 @@ class CronJob {
                         relation: user.relation,
                         wallet_type: 2, // 余额
                         model: 'User',
-                        type: '余额转入总资产',
+                        type: '余额转入资产宝',
                         amount: beforeBalance,
                         before_amount: beforeBalance,
                         after_amount: 0,
@@ -9278,7 +9278,7 @@ class CronJob {
                         relation: user.relation,
                         wallet_type: 3, // 资产宝
                         model: 'User',
-                        type: '余额转入总资产',
+                        type: '余额转入资产宝',
                         amount: beforeBalance,
                         before_amount: beforeTotalAssets,
                         after_amount: afterTotalAssets,
@@ -9312,9 +9312,10 @@ class CronJob {
                 where: {
                     disburment_amount: { [Op.gt]: 0 },
                     is_finished: 0,
-                    remark: {
-                        [Op.ne]: '执行发放金额转入资产宝'
-                    },
+                    [Op.or]: [
+                        { remark: null },
+                        { remark: { [Op.ne]: '执行发放金额转入资产宝' } }
+                    ],
                 },
                 useMaster: true
             });
