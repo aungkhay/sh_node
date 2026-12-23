@@ -6673,7 +6673,7 @@ class CronJob {
             for (const history of histories) {
                 const t = await db.transaction();
                 try {
-                    const user = await User.findByPk(history.user_id, { attributes: ['id', 'balance'], transaction: t });
+                    const user = await User.findByPk(history.user_id, { attributes: ['id', 'balance', 'total_assets'], transaction: t });
                     if (!user) {
                         await t.rollback();
                         continue;
@@ -6683,12 +6683,12 @@ class CronJob {
                     await CashFlow.create({
                         user_id: user.id,
                         relation: user.relation,
-                        wallet_type: 2, // 余额
+                        wallet_type: 3, // 总资产
                         model: 'SharedHomePackageHistory',
                         type: '共建共同家园计划',
                         amount: price,
-                        before_amount: user.balance,
-                        after_amount: Number(user.balance) + price,
+                        before_amount: user.total_assets,
+                        after_amount: Number(user.total_assets) + price,
                         flow_status: 'IN',
                         description: `${history.package ? history.package.product_name : ''} . 本金返还`,
                     }, { transaction: t });
@@ -6702,7 +6702,7 @@ class CronJob {
                         type: 2, // 本金返还
                     }, { transaction: t });
 
-                    await user.increment({ balance: price }, { transaction: t });
+                    await user.increment({ total_assets: price }, { transaction: t });
 
                     await history.update({ is_returned_price: true }, { transaction: t });
                     await t.commit();

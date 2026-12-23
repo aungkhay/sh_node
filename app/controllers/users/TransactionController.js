@@ -1143,7 +1143,7 @@ class Controller {
         let redisLocked = false;
 
         try {
-            return MyResponse(res, this.ResCode.BAD_REQUEST.code, false, '功能暂未开放', {});
+            // return MyResponse(res, this.ResCode.BAD_REQUEST.code, false, '功能暂未开放', {});
 
             /* ===============================
             * REDIS LOCK (ANTI FAST-CLICK)
@@ -1677,7 +1677,7 @@ class Controller {
         let redisLocked = false;
 
         try {
-            return MyResponse(res, this.ResCode.BAD_REQUEST.code, false, '为保障用户资金安全，转化功能暂时关闭，恢复时间请留意官方通知。', {});
+            // return MyResponse(res, this.ResCode.BAD_REQUEST.code, false, '为保障用户资金安全，转化功能暂时关闭，恢复时间请留意官方通知。', {});
 
             /* ===============================
             * REDIS LOCK (ANTI FAST-CLICK)
