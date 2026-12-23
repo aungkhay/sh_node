@@ -20447,6 +20447,9 @@ class Controller {
             const disburmentAmount = await ExecutionDisburmentPackageHistory.sum('disburment_amount', {
                 where: {
                     user_id: userId,
+                    remark: {
+                        [Op.ne]: '执行发放金额转入资产宝'
+                    },
                     is_finished: false
                 }
             }) || 0;
