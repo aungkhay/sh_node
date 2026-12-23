@@ -11255,11 +11255,20 @@ class Controller {
             });
 
             let dailyEarn = Number(user.total_assets) > 0 ? Number(user.total_assets) * 0.0518 / 365 : 0; // 5.18% annualized rate
+            
+            const sumDisburmentAmount = await ExecutionConfirmationHistory.sum('disburment_amount', {
+                where: {
+                    user_id: userId,
+                },
+                useMaster: true
+            });
+            
             const data = {
                 total_assets: Number(user.total_assets),
                 total_assets_earn: Number(user.total_assets_earn),
                 distributed_assets: Number(user.distributed_assets),
-                daily_earn: Number(dailyEarn)
+                daily_earn: Number(dailyEarn),
+                disburment_amount: Number(sumDisburmentAmount || 0)
             }
             await this.redisHelper.setValue(`ASSET_SUMMARY_${userId}`, JSON.stringify(data), 120); // cache for 2 minutes
 
