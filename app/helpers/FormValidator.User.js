@@ -504,6 +504,11 @@ exports.pay_for_execution_confirmation_package = () => {
     ]
 }
 
+exports.buy_bonus_shared_package = () => {
+    return [
+        check('payment_password', { msg: '支付密码不能为空' }).not().isEmpty()
+    ]
+}
 exports.account_security_verification = () => {
     return [
         // kyc_name

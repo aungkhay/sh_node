@@ -255,6 +255,12 @@
     { "model": "执行发放方案", "title": "执行确认记录", "name": "execution-confirmation-history-list" },
     { "model": "执行发放方案", "title": "优惠券记录", "name": "execution-disburment-coupon-history-list" },
 
+    { "model": "共享组织", "title": "产品列表", "name": "bonus-shared-package-list" },
+    { "model": "共享组织", "title": "创建", "name": "bonus-shared-package-create" },
+    { "model": "共享组织", "title": "编辑", "name": "bonus-shared-package-update" },
+    { "model": "共享组织", "title": "购买记录", "name": "bonus-shared-package-history-list" },
+    { "model": "共享组织", "title": "推荐奖励记录", "name": "bonus-shared-package-bonus-history-list" },
+
     { "model": "弹劾管理", "title": "列表", "name": "impeachment-list" },
     { "model": "弹劾管理", "title": "更新", "name": "impeachment-update" },
 

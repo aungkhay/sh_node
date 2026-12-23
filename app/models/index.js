@@ -149,6 +149,9 @@ const ExecutionDisburmentPackageHistory = require('./ExecutionDisburmentPackageH
 const ExecutionConfirmationHistory = require('./ExecutionConfirmationHistory');
 const AccountSecurityVerificationCouponHistory = require('./AccountSecurityVerificationCouponHistory');
 const ExecutionDisburmentCouponHistory = require('./ExecutionDisburmentCouponHistory');
+const BonusSharedPackage = require('./BonusSharedPackage');
+const BonusSharedPackageHistory = require('./BonusSharedPackageHistory');
+const BonusSharedPackageBonuses = require('./BonusSharedPackageBonuses');
 
 // ========== Role ↔️ Permission ========== 
 Role.belongsToMany(Permission, { as: 'permissions', through: 'role_has_permissions', foreignKey: 'RoleId' });
@@ -965,6 +968,23 @@ ExecutionDisburmentCouponHistory.belongsTo(User, { foreignKey: 'user_id', as: 'u
 User.hasMany(AccountSecurityVerificationCouponHistory, { foreignKey: 'user_id', as: 'account_security_verification_coupon_histories', onDelete: 'CASCADE' });
 AccountSecurityVerificationCouponHistory.belongsTo(User, { foreignKey: 'user_id', as: 'user', onDelete: 'CASCADE' });
 
+// ========== BONUS_SHARED_PACKAGE ↔️ BONUS_SHARED_PACKAGE_HISTORY (1:N) ==========
+BonusSharedPackage.hasMany(BonusSharedPackageHistory, { foreignKey: 'package_id', as: 'histories', onDelete: 'CASCADE' });
+BonusSharedPackageHistory.belongsTo(BonusSharedPackage, { foreignKey: 'package_id', as: 'package', onDelete: 'CASCADE' });
+
+// ========== USER ↔️ BONUS_SHARED_PACKAGE_HISTORY (1:N) ==========
+User.hasMany(BonusSharedPackageHistory, { foreignKey: 'user_id', as: 'bonus_shared_package_histories', onDelete: 'CASCADE' });
+BonusSharedPackageHistory.belongsTo(User, { foreignKey: 'user_id', as: 'user', onDelete: 'CASCADE' });
+
+// ========== USER ↔️ BONUS_SHARED_PACKAGE_BONUSES (1:N) ==========
+User.hasMany(BonusSharedPackageBonuses, { foreignKey: 'user_id', as: 'bonus_shared_package_bonuses', onDelete: 'CASCADE' });
+BonusSharedPackageBonuses.belongsTo(User, { foreignKey: 'user_id', as: 'user', onDelete: 'CASCADE' });
+BonusSharedPackageBonuses.belongsTo(User, { foreignKey: 'from_user_id', as: 'from_user', onDelete: 'CASCADE' });
+
+// ========== BONUS_SHARED_PACKAGE_HISTORY ↔️ BONUS_SHARED_PACKAGE_BONUSES (1:N) ==========
+BonusSharedPackageHistory.hasMany(BonusSharedPackageBonuses, { foreignKey: 'package_history_id', as: 'bonuses', onDelete: 'CASCADE' });
+BonusSharedPackageBonuses.belongsTo(BonusSharedPackageHistory, { foreignKey: 'package_history_id', as: 'package_history', onDelete: 'CASCADE' });
+
 const models = {
     Role,
     Permission,
@@ -1111,6 +1131,9 @@ const models = {
     ExecutionConfirmationHistory,
     AccountSecurityVerificationCouponHistory,
     ExecutionDisburmentCouponHistory,
+    BonusSharedPackage,
+    BonusSharedPackageHistory,
+    BonusSharedPackageBonuses,
 };
 
 // Export models + db connection

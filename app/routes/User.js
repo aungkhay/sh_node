@@ -242,6 +242,12 @@ class UserRoute extends express.Router {
         this.post('/execution-confirmation-packages/edit-verified-history', FormValidator.account_security_verification(), middleware.isLoggedIn, HomeCtrl.EDIT_ACCOUNT_SECURITY_VERTIFICATION);
         this.post('/get-execution-disburment-coupon', middleware.isLoggedIn, HomeCtrl.GET_EXECUTION_DISBURMENT_COUPON);
         this.get('/security-execution-coupon-history', middleware.isLoggedIn, HomeCtrl.SECURITY_EXECUTION_COUPON_HISTORY);
+        // Bonus Shared Package Routes
+        this.get('/bonus-shared-packages', middleware.isLoggedIn, HomeCtrl.BONUS_SHARED_PACKAGE);
+        this.post('/bonus-shared-packages/:id/buy', FormValidator.buy_bonus_shared_package(), middleware.isLoggedIn, HomeCtrl.BUY_BONUS_SHARED_PACKAGE);
+        this.get('/bonus-shared-packages/history', middleware.isLoggedIn, HomeCtrl.BONUS_SHARED_PACKAGE_HISTORY);
+        this.get('/bonus-shared-packages/bonus-history', middleware.isLoggedIn, HomeCtrl.BONUS_SHARED_PACKAGE_BONUS_HISTORY);
+        
         // Meeting Routes
         this.get('/meetings/active', middleware.isLoggedIn, HomeCtrl.ACTIVE_MEETING);
         this.post('/meetings/:id/check-code/:code', middleware.isLoggedIn, HomeCtrl.CHECK_MEETING_CODE);

@@ -703,6 +703,27 @@ module.exports = async () => {
             description: '-',
             data_type: 'integer'
         },
+        {
+            type: 'bonus_shared_package_description',
+            title: '共享组织 - 描述',
+            val: '<p></p>',
+            description: '-',
+            data_type: 'html'
+        },
+        {
+            type: 'bonus_shared_package_period',
+            title: '共享组织 - 申购时间',
+            val: '2026-12-24 00:00:00|2026-12-30 23:59:59',
+            description: '-',
+            data_type: 'string'
+        },
+        {
+            type: 'bonus_shared_package_daily_release_qty',
+            title: '共享组织 - 每日发放数量',
+            val: '300000',
+            description: '-',
+            data_type: 'integer'
+        },
     ];
 
     const count = await Config.count();

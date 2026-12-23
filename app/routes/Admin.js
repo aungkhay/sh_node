@@ -537,6 +537,16 @@ class AdminRoute extends express.Router {
         this.get('/execution-disburment-packages/history', middleware.isLoggedIn('execution-disburment-package-history-list'), ExecutionDisburmentPackageCtrl.EXECUTION_DISBURMENT_PACKAGE_HISTORY);
         this.get('/execution-confirmation-history', middleware.isLoggedIn('execution-confirmation-history-list'), ExecutionDisburmentPackageCtrl.EXECUTION_CONFIRMATION_HISTORY);
         this.get('/execution-disburment/coupon-history', middleware.isLoggedIn('execution-disburment-coupon-history-list'), ExecutionDisburmentPackageCtrl.COUPON_HISTORY);
+
+        // Execution Disburment Package
+        let BonusSharedPackageController = require('../controllers/admins/BonusSharedPackageController');
+        let BonusSharedPackageCtrl = new BonusSharedPackageController(app);
+        this.get('/bonus-shared-packages', middleware.isLoggedIn('bonus-shared-package-list'), BonusSharedPackageCtrl.INDEX);
+        this.post('/bonus-shared-packages/create', FormValidator.create_bonus_shared_package(), middleware.isLoggedIn('bonus-shared-package-create'), BonusSharedPackageCtrl.CREATE);
+        this.post('/bonus-shared-packages/:id/update', FormValidator.create_bonus_shared_package(), middleware.isLoggedIn('bonus-shared-package-update'), BonusSharedPackageCtrl.UPDATE);
+        this.post('/bonus-shared-packages/:id/upload', middleware.isLoggedIn('bonus-shared-package-create,bonus-shared-package-update'), BonusSharedPackageCtrl.UPLOAD);
+        this.get('/bonus-shared-packages/history', middleware.isLoggedIn('bonus-shared-package-history-list'), BonusSharedPackageCtrl.BONUS_SHARED_PACKAGE_HISTORY);
+        this.get('/bonus-shared-packages/bonus-history', middleware.isLoggedIn('bonus-shared-package-bonus-history-list'), BonusSharedPackageCtrl.BONUS_SHARED_PACKAGE_BONUS_HISTORY);
     }
 }
 

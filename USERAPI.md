@@ -1385,3 +1385,21 @@ const data = {
     bank_name: ''
 }
 ```
+
+### 共享组织红利金
+```js
+// [GET] Packages
+const url = `${baseURL}/bonus-shared-packages`;
+
+// [POST] Buy Package
+const url = `${baseURL}/bonus-shared-packages/${pkgID}/buy`;
+const data = {
+    payment_password: ''
+}
+
+// [GET] Package History
+const url = `${baseURL}/bonus-shared-packages/history`;
+
+// [GET] Bonuses History
+const url = `${baseURL}/bonus-shared-packages/bonus-history`;
+```
