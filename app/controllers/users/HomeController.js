@@ -17868,6 +17868,13 @@ class Controller {
             const userId = req.user_id;
             const today = moment().format('YYYY-MM-DD');
 
+            return MyResponse(res, this.ResCode.SUCCESS.code, true, '成功', {
+                showDialog: false,
+                message: '',
+                historyId: null,
+                installmentAmount: 0
+            });
+
             const history = await StrategyContributionPackageHistory.findOne({
                 include: {
                     model: StrategyContributionPackage,
