@@ -260,8 +260,8 @@ exports.withdraw = () => {
                 return true;
             })
             .bail()
-            .isFloat({ min: 50 })  
-            .withMessage('最低提现金额为50'),
+            .isFloat({ min: 120 })  
+            .withMessage('最低提现金额为120'),
         check('withdrawBy').not().isEmpty().withMessage('提现方式不能为空')
             .bail()
             .isIn(['BANK', 'ALIPAY', 'SHARE_LIFE'])
