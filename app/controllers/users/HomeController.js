@@ -14227,7 +14227,7 @@ class Controller {
             });
 
             const data = {
-                actual_auth_amount: Number(actualAuthAmountSum || 0),
+                actual_auth_amount: Number(Number(actualAuthAmountSum || 0).toFixed(2)),
                 has_bank_info: bankInfo ? true : false,
                 bank_info: bankInfo,
                 package_description: package_description,
@@ -20378,7 +20378,7 @@ class Controller {
             const data = {
                 description: package_description,
                 period: package_period,
-                disburment_amount: disburmentAmount,
+                disburment_amount: Number(Number(disburmentAmount || 0).toFixed(2)),
                 apply_fee: package_apply_fee,
                 verified_history: verifiedHistory
             }
