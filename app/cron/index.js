@@ -1721,6 +1721,54 @@ class CronJob {
         }
     }
 
+    GIVE_MASONIC_BONUS_ORIGIN_PRICE = async () => {
+        try {
+            const packages = await MasonicPackageHistory.findAll({
+                attributes: ['id', 'user_id', 'package_id', 'price'],
+                where: {
+                    is_returned_price: false,
+                    price: {
+                        [Op.gt]: 0
+                    }
+                },
+                order: [['user_id', 'ASC']]
+            });
+
+            for (let pack of packages) {
+                const t = await db.transaction();
+                try {
+                    const user = await User.findByPk(pack.user_id, { attributes: ['id', 'balance', 'relation', 'total_assets'], transaction: t, lock: t.LOCK.UPDATE });
+                    if (!user) {
+                        await t.rollback();
+                        continue;
+                    }
+                    await CashFlow.create({
+                        user_id: user.id,
+                        relation: user.relation,
+                        wallet_type: 3, // 资产宝
+                        model: 'MasonicPackageEarn',
+                        type: '上合终身授权计划收益',
+                        amount: pack.price,
+                        before_amount: user.total_assets,
+                        after_amount: Number(user.total_assets) + Number(pack.price),
+                        flow_status: 'IN',
+                        description: '本金返还'
+                    }, { transaction: t });
+
+                    await user.increment({ total_assets: Number(pack.price) }, { transaction: t });
+                    await pack.update({ is_returned_price: true }, { transaction: t });
+                    console.log(`[GIVE_MASONIC_BONUS_ORIGIN_PRICE][Package ID: ${pack.id}]: Returned original price ${pack.price} to user ID ${user.id}`);
+                    await t.commit();
+                } catch (error) {
+                    errLogger(`[GIVE_MASONIC_BONUS_ORIGIN_PRICE][Transaction Error]: ${error.stack}`);
+                    await t.rollback();
+                }
+            }
+        } catch (error) {
+            errLogger(`[GIVE_MASONIC_BONUS_ORIGIN_PRICE]: ${error.stack}`);
+        }
+    }
+
     RECALL_MASONIC_BONUS = async () => {
         try {
             const today = moment().format('YYYY-MM-DD');

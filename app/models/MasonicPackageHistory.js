@@ -51,6 +51,11 @@ MasonicPackageHistory.init({
         allowNull: false,
         defaultValue: 0,
     },
+    is_returned_price: {
+        type: DataTypes.BOOLEAN,
+        allowNull: false,
+        defaultValue: false
+    },
     description: {
         type: DataTypes.STRING,
         allowNull: true,
